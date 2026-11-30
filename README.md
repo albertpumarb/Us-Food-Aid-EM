@@ -6,4 +6,4 @@ Review* 104(6), 1630–1666.
 
 | Folder | Contents |
 | --- | --- |
-| [`problem_set_3/`](problem_set_3/) | Problem Set 3: replication code and data. See its README for how to run it. |
+| [`problem_set_3/`](problem_set_3/) | Problem Set 3: replication code, data and the report (`problem_set_3/report/`). See its README for how to run it. |

@@ -1,0 +1,308 @@
+% ---------------------------------------------------------------------------
+% Problem Set 3: Replication report, Empirical Methods (HS 2026)
+% All numbers in the text come from ../results/numbers.tex, written by replicate.R.
+% Build: run replicate.R first, then pdflatex twice from this folder.
+% ---------------------------------------------------------------------------
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\lstset{language=R, basicstyle=\ttfamily\scriptsize, breaklines=true, columns=fullflexible,
+  keepspaces=true, numbers=left, numberstyle=\tiny\color{gray}, commentstyle=\color{gray},
+  frame=tb, upquote=true}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\tablenotes}[1]{\par\vspace{4pt}{\footnotesize\textit{Notes:} #1\par}}
+
+\input{../results/numbers.tex}
+
+\title{Replication of Nunn and Qian (2014):\\ US Food Aid and Civil Conflict}
+\author{%
+  \begin{tabular}{@{} l @{\qquad} r @{}}
+    Gian-Franco Suter & 22-580-716 \\
+    Albert Pumar & 25-753-450 \\
+    Gabriel Roshardt & 22-611-693 \\
+    Adam Branny & 26-748-053
+  \end{tabular} \\[1em]
+  \small Code and data: \href{https://github.com/albertpumarb/Us-Food-Aid-EM/tree/main/problem_set_3}{github.com/albertpumarb/Us-Food-Aid-EM} (folder \texttt{problem\_set\_3})
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\vspace{-1.5em}
+{\small\textit{Repository.} The folder \texttt{problem\_set\_3} contains the authors' unmodified data (\texttt{data/FAid\_Final.dta}), a README and one master script, \texttt{replicate.R}, which writes every output to \texttt{results/}: Table~1 (\texttt{main.tex}), Table~2 (\texttt{extension.tex}), Figure~1 (\texttt{conflict\_and\_wheat.pdf}) and all numbers quoted in the text (\texttt{numbers.tex}). The full script is printed in Appendix~\ref{sec:code}.\par}
+
+% ===========================================================================
+\section{Introduction}
+% ===========================================================================
+
+Food aid is meant to reduce hunger. In countries at war, however, armed groups can steal or tax aid shipments and use them to feed and pay fighters. Nunn and Qian \cite{paper} ask whether US food aid causes civil conflict in the countries that receive it.
+
+The difficulty is that aid and conflict affect each other. Donors may send more food to a country at war because people there are hungry, or less because shipments cannot get through. A simple regression of conflict on aid therefore does not show the effect of aid. The authors solve this with an instrumental variable (IV): US wheat production in the previous year, interacted with how regularly a country receives US food aid. A large US harvest leads to more food aid in the following year, and most of the extra aid goes to countries that receive aid regularly.
+
+Using 125 non-OECD countries from 1971 to 2006, the authors find that more US food aid increases the incidence of civil conflict. The effect comes mainly from existing conflicts lasting longer. They find no robust effect on the outbreak of new conflicts.
+
+With the authors' data and our own R code, we reproduce their main estimate (Table 2, column 6) exactly. All four coefficients, their standard errors and the first-stage $F$ statistic match the published values. As an extension, we add country-specific linear and quadratic time trends. This tests the main criticism of the paper, that the instrument may pick up slow trends in conflict rather than the effect of aid \cite{cb}. The effect stays positive and significant. It falls by about one third with linear trends and returns to the baseline size with quadratic trends, while the first stage becomes weaker.
+
+% ===========================================================================
+\section{Data and Methodology}
+% ===========================================================================
+
+\subsection{Data}
+
+We use the dataset from the authors' replication package \cite{data}. It is a panel of countries observed every year. Our sample is the same as the paper's: \nObs{} country-years from \nCountries{} countries between 1971 and 2006 that have data on conflict, aid, the instrument and all controls. The panel is unbalanced because some countries are missing data in some years.
+
+The outcome is an indicator equal to one if a country has a civil conflict with at least 25 battle deaths in that year (UCDP/PRIO coding). It measures incidence, so it counts both new and continuing conflicts. Its sample mean is 17.6\%. The treatment is the amount of US wheat aid shipped to the country in that year, in thousands of metric tons (MT). The average is about 27,600 MT. The instrument combines two variables: US wheat production in the previous year, and $\overline{D}_i$, the share of years between 1971 and 2006 in which country $i$ received any US food aid. $\overline{D}_i$ runs from 0 (never) to 1 (every year), with a median of 0.30.
+
+\subsection{Empirical strategy}
+
+The authors estimate a two-stage least squares (2SLS) model. Let $A_{it}$ be wheat aid to country $i$ in year $t$, $Y_{it}$ the conflict indicator, $P_{t-1}$ US wheat production in the previous year, and $r$ the World Bank region:
+\begin{align}
+\text{First stage:}\quad  & A_{it} = \pi\,(P_{t-1}\overline{D}_i) + W_{it}'\gamma + \alpha_i + \lambda_{rt} + v_{it} \label{eq:fs}\\
+\text{Second stage:}\quad & Y_{it} = \beta\,\hat{A}_{it} + W_{it}'\delta + \alpha_i + \lambda_{rt} + u_{it} \label{eq:ss}
+\end{align}
+The coefficient of interest is $\beta$, the effect of 1,000 MT of extra aid on the probability of conflict. Since the outcome is binary, this is a linear probability model.
+
+In plain terms, the design compares two kinds of countries in years after a large versus a small US harvest. After a large harvest, regular recipients get much more aid, while irregular recipients get almost none. If conflict also rises more in regular recipients after large harvests, the authors attribute the difference to aid. This works like a difference-in-differences design with a continuous treatment.
+
+Country fixed effects $\alpha_i$ remove permanent differences between countries, such as geography or a long history of conflict. Region-year fixed effects $\lambda_{rt}$ remove anything that hits a whole region in a given year, for example a change in world food prices. They also absorb the US harvest itself, so only the interaction $P_{t-1}\overline{D}_i$ is used. The controls $W_{it}$ are monthly temperature and rainfall (also interacted with $\overline{D}_i$), the oil price, US income and a Democratic US president (each interacted with $\overline{D}_i$), and country averages of income, US military aid, other US economic aid, cereal production and cereal imports, each interacted with year fixed effects.
+
+For $\hat\beta_{2SLS}$ to be causal, the instrument must meet three conditions:
+\begin{enumerate}[itemsep=1pt,topsep=2pt]
+  \item \textit{Relevance:} after the controls, the instrument still predicts aid ($\pi \neq 0$). We check this with the first-stage $F$ statistic.
+  \item \textit{Exogeneity and exclusion:} after the controls, the instrument is unrelated to other causes of conflict and affects conflict only through aid.
+  \item \textit{Monotonicity:} a larger harvest does not reduce aid to any country. If the effect of aid differs across countries, 2SLS then measures the average effect for the aid changes caused by harvest swings (a LATE).
+\end{enumerate}
+The general threats to this method are a weak instrument, which biases 2SLS toward OLS and makes tests unreliable, and channels other than aid through which the instrument could affect conflict. In panel data, a further threat is that the instrument and conflict share a trend over time. Standard errors are clustered by country, because conflict in one year is strongly related to conflict in the next.
+
+% ===========================================================================
+\section{Main Result}
+% ===========================================================================
+
+\subsection{Replication}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Effect of US wheat aid on civil conflict (Table 2, column 6)}
+  \label{tab:main}
+  \input{../results/main.tex}
+  \tablenotes{Dependent variable: civil conflict indicator (OLS, reduced form, 2SLS) and US wheat aid in 1,000 MT (first stage). All regressions include country fixed effects, region-year fixed effects and the full baseline controls. Standard errors clustered by country in parentheses. The reduced form is multiplied by 1,000, as in the paper. $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.1$.}
+\end{table}
+
+Table~\ref{tab:main} shows that our estimates match the paper. The OLS coefficient is close to zero and not significant. The first stage shows that a US harvest that is one million tons larger raises wheat aid in the next year by about 3,580 MT for a country that receives aid every year ($\overline{D}_i=1$). The reduced form shows that the same harvest raises the probability of conflict by about 0.91 percentage points. The 2SLS estimate is the ratio of the two: $0.00909/3.58 = \bIV$. The first-stage $F$ statistic is \Fbase{}.
+
+Our numbers match exactly, so the question of why they could differ comes down to a few choices we had to get right (Appendix~\ref{sec:reconcile}). The most important is average recipient income interacted with year fixed effects. Table~2 of the paper does not list this control, but the authors include it. Without it, our 2SLS estimate would be \bNoIncome. Second, Stata applies a small-sample correction to the standard errors of OLS but not of 2SLS (with \texttt{ivreg2}). With the correction, the 2SLS standard error would be \seIVcorr{} instead of \seIV.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Civil conflict and lagged US wheat production}
+  \label{fig:main}
+  \includegraphics[width=\textwidth]{../results/conflict_and_wheat.pdf}
+  \tablenotes{Replication of Figures 3 and 4 in the paper. Each dot is one year and shows the share of countries in the group with a civil conflict. Irregular recipients have $\overline{D}_i<0.30$ and regular recipients $\overline{D}_i \geq 0.30$. Lines are simple linear fits. No controls.}
+\end{figure}
+
+Figure~\ref{fig:main} shows the same idea as the reduced form without any controls. For irregular recipients, conflict is not related to the previous year's US harvest ($p=\pIrregular$). For regular recipients, conflict is clearly higher after large harvests ($p\pRegular$). The figure describes the data and is not a causal estimate on its own.
+
+\subsection{Interpretation}
+
+The 2SLS coefficient means that 1,000 MT of additional US wheat aid raises the probability of civil conflict in that year by \bIVpp{} percentage points. The authors express the size as follows. For a country with average aid (27,610 MT), a 10\% increase in aid raises the probability of conflict by \tenPct{} percentage points, which is about 4\% of the average incidence of 17.6\%. Going from no aid to the average amount would mean \meanPct{} percentage points more conflict, about 40\% of the mean. This larger number assumes the effect is linear, which we cannot check.
+
+Two limits apply. First, the estimate is a LATE. It describes the effect of aid that changes because of US harvests, which mainly reaches regular recipients. It may not apply to emergency aid sent to a country in sudden crisis. Second, the outcome is incidence. The paper's separate analysis shows that the effect works through conflicts lasting longer, not through more conflicts starting.
+
+% ===========================================================================
+\section{Critical Evaluation}
+% ===========================================================================
+
+\subsection{Threats to internal validity}
+
+\paragraph{Why OLS is close to zero.} OLS gives \bOLSpp{} percentage points per 1,000 MT (SE \seOLSpp), while 2SLS gives \bIVpp. If the IV estimate is right, OLS is biased downward. The omitted variable formula from class shows how. Let $U_{it}$ be the difficulty of delivering aid, such as blocked roads or insecure ports, and suppose we omit it. Then
+\[
+  E(\hat\beta_{OLS}) = \beta + \gamma_U \cdot \delta_{U},
+\]
+where $\gamma_U$ is the effect of $U$ on conflict and $\delta_{U}$ is the coefficient from regressing $U$ on aid. Delivery problems go together with fighting ($\gamma_U>0$) and reduce shipments ($\delta_{U}<0$), so the bias is negative. Humanitarian need works the other way: it raises both conflict and aid, which biases OLS upward. Measurement error in aid shipments pushes OLS toward zero. The gap between the two estimates suggests the downward forces dominate. The net bias is about $-0.0026$, as large as the effect itself.
+
+\paragraph{Exclusion through wheat prices.} For the IV estimate, the corresponding formula is
+\[
+  \operatorname{plim}\hat\beta_{2SLS} = \beta + \frac{\operatorname{Cov}(\tilde Z,\tilde u)}{\operatorname{Cov}(\tilde Z,\tilde A)},
+\]
+where tildes mean ``after removing the controls and fixed effects''. The first stage is positive, so the denominator is positive and the bias has the sign of $\operatorname{Cov}(\tilde Z,\tilde u)$. A large US harvest lowers world wheat prices. The region-year fixed effects absorb any price change that is common within a region, so only differences between regular and irregular recipients matter. If regular recipients have many wheat farmers who lose income when prices fall, and lost income pushes people into armed groups, the covariance is positive and 2SLS overstates the effect. If they mostly import wheat, cheaper food helps households, and 2SLS understates it. The controls for cereal production and imports interacted with year effects absorb much of this channel, and in placebo tests US crops that are never shipped as aid (oranges, grapes and others) have no effect on conflict. We therefore expect this bias to be small.
+
+\paragraph{Spurious trends (the main concern).} US wheat production has a slow upward trend and long swings over time. If conflict in regular recipients follows similar slow movements for reasons unrelated to aid, the instrument is correlated with $\tilde u$ even though each year's harvest is driven by weather. Region-year effects do not remove this, because the problem differs between regular and irregular recipients within the same region. Christian and Barrett \cite{cb} make exactly this argument. Using placebo tests and simulations, they find that the paper's result could come from such spurious correlation. The authors' placebo crops address part of this, and they also show that the instrument does not predict past aid. These checks do not rule out that wheat production in particular moves together with conflict in regular recipients. This motivates our extension.
+
+\paragraph{Measuring $\overline{D}_i$ over the sample period.} $\overline{D}_i$ uses aid receipts from 1971 to 2006, the same years as the outcome. Countries in long wars may receive aid more regularly because of humanitarian need, so $\overline{D}_i$ partly reflects conflict. Country fixed effects remove level differences, but if conflict in these countries also moves over time in a way that matches US production, the estimate is biased upward. Measuring $\overline{D}_i$ in years before 1971 would avoid this.
+
+\paragraph{Weak instrument.} An $F$ statistic of \Fbase{} is above the usual threshold of 10, but not by much. A weak instrument biases 2SLS toward OLS, which here is close to zero, so weakness is more likely to shrink the estimate than to inflate it. It does make the standard $p$-values less reliable.
+
+\subsection{Overall assessment}
+
+The paper has a clear mechanism, a strong reduced-form pattern in the raw data, and it replicates exactly. The price channel is unlikely to explain the result. The serious concern is that the instrument varies mainly over time, so any slow movement in conflict among regular recipients that happens to match US wheat production could create the result. We read the paper as credible evidence that the effect is positive, with less certainty about its size.
+
+% ===========================================================================
+\section{Extension and Robustness}
+% ===========================================================================
+
+\subsection{Extension: country-specific time trends}
+
+We add country-specific linear trends $\theta_i t$ to both equations~\eqref{eq:fs} and~\eqref{eq:ss}, and in a second step also quadratic trends $\theta_i t + \kappa_i t^2$, where $t$ counts years from 1971. Each country can then have its own smooth path in conflict and aid. The effect of aid is identified only from deviations from that path, which is what the instrument should capture if harvests are as good as random from year to year. If the baseline result came from slow trends that differ across countries, the estimate should fall toward zero. The authors only use region-specific trends, and only with their uninteracted instrument. The sample and all other controls stay the same.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Robustness to country-specific time trends}
+  \label{tab:ext}
+  {\small\setlength{\tabcolsep}{4pt}\input{../results/extension.tex}}
+  \tablenotes{2SLS estimates of the effect of US wheat aid (1,000 MT) on the civil conflict indicator. All columns include country fixed effects, region-year fixed effects and the full baseline controls. Column (2) adds a linear trend for each country, column (3) a linear and a quadratic trend. Standard errors clustered by country in parentheses. $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.1$.}
+\end{table}
+
+Table~\ref{tab:ext} shows the results. With linear trends, the effect falls from \bIV{} to \bTrend{}, about \pctDrop\% smaller, and remains significant at the 5\% level ($p=\pTrend$). With quadratic trends, it is \bQuad{} ($p=\pQuad$), almost the same as the baseline. The sign and significance therefore survive smooth country trends, while the size moves by up to one third. The first stage gets weaker ($F$ = \Ftrend{} and \Fquad), because the trends also remove part of the useful variation in US production, which itself trends upward.
+
+The extension is simple, uses the same sample, and targets the main criticism directly. It has three limits. First, trends only remove smooth movements, not swings of five to ten years, which is the kind of cycle Christian and Barrett worry about. Second, with $F$ near or below 10, standard $p$-values are less reliable. Weak-instrument robust tests, such as Anderson--Rubin confidence intervals, would improve this. Third, trends can also absorb part of the true effect if aid itself trends within countries.
+
+\subsection{Ideal empirical strategy}
+
+With no limits on data, money or ethics, we would run a randomized experiment within a food aid program. Among districts that are equally eligible, every district would receive a guaranteed minimum for emergency needs, and the amount of extra aid would be randomly assigned. Randomization would be stratified by past violence and food insecurity, and districts would be large enough that fighting does not simply move next door. We would collect the assigned and delivered amounts, local food prices, and geocoded conflict events before and after delivery. Comparing districts by assigned amount gives the intention-to-treat effect. If actual deliveries differ from assignment, the random assignment is a valid instrument for deliveries, because it affects conflict only through aid. Geocoded event data would also show whether aid starts new conflicts or prolongs existing ones.
+
+% ===========================================================================
+\section{Conclusion}
+% ===========================================================================
+
+We replicate the main result of Nunn and Qian exactly: 1,000 MT of additional US wheat aid raises the probability of civil conflict by \bIVpp{} percentage points. The main threat is that the instrument picks up slow trends shared by US wheat production and conflict in regular recipients. Allowing each country its own linear or quadratic trend leaves the effect positive and significant, but its size changes by up to a third and the first stage becomes weaker. The direction of the result looks robust. Its exact size is less certain.
+
+% ===========================================================================
+\begin{thebibliography}{9}
+% ===========================================================================
+\bibitem{paper} Nunn, N., \& Qian, N. (2014). US food aid and civil conflict. \textit{American Economic Review}, 104(6), 1630--1666. \href{https://doi.org/10.1257/aer.104.6.1630}{doi:10.1257/aer.104.6.1630}
+\bibitem{data} Nunn, N., \& Qian, N. (2014). Replication data for: US food aid and civil conflict. American Economic Association. \href{https://www.aeaweb.org/articles?id=10.1257/aer.104.6.1630}{aeaweb.org/articles?id=10.1257/aer.104.6.1630}
+\bibitem{cb} Christian, P., \& Barrett, C. B. (2017). Revisiting the effect of food aid on conflict: A methodological caution. \textit{World Bank Policy Research Working Paper} 8171. \href{https://documents1.worldbank.org/curated/en/723981503518830111/pdf/WPS8171.pdf}{World Bank}
+\end{thebibliography}
+
+% ===========================================================================
+\clearpage
+\appendix
+\section{Replication Worksheets}
+% ===========================================================================
+
+\subsection{The paper at a glance}
+
+{\renewcommand{\arraystretch}{1.4}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}L@{}}
+\toprule
+Field & Our entry \\
+\midrule
+Paper & Nunn, N., \& Qian, N. (2014), ``US Food Aid and Civil Conflict,'' \textit{American Economic Review}, 104(6), 1630--1666. doi:10.1257/aer.104.6.1630 \\
+Replication package & \href{https://www.aeaweb.org/articles?id=10.1257/aer.104.6.1630}{AEA article page, Additional Materials} (file \texttt{FAid\_Final.dta}) \\
+Additional data sources & None \\
+Outcome ($Y$) & Civil conflict indicator ($\geq$25 battle deaths) \\
+Treatment or variable of interest ($X$) & US wheat aid, 1,000 MT \\
+Unit of observation & Country-year \\
+Setting and period & 125 non-OECD countries, 1971--2006 \\
+Comparison & Regular vs.\ irregular aid recipients, after large vs.\ small US harvests \\
+Main method & IV-2SLS with country and region-year FE (panel) \\
+Result replicated & Table 2, column 6 (panels A--D); Figures 3 and 4 \\
+Software and version & R 4.6.1 (also runs on 4.2.2), base R and \texttt{foreign} \\
+Code & \href{https://github.com/albertpumarb/Us-Food-Aid-EM/tree/main/problem_set_3}{github.com/albertpumarb/Us-Food-Aid-EM}, folder \texttt{problem\_set\_3}, script \texttt{replicate.R} (printed in Appendix~\ref{sec:code}) \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Key variables}
+
+{\renewcommand{\arraystretch}{1.4}\small%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\raggedright\arraybackslash}p{0.22\textwidth}
+  L@{}}
+\toprule
+Role & Name in paper & Name in dataset & Definition and unit \\
+\midrule
+Outcome ($Y$) & Intrastate conflict & \texttt{intra\_state} & 1 if civil conflict with $\geq$25 battle deaths in year $t$ \\
+Variable of interest ($X$) & US wheat aid & \texttt{wheat\_aid} & Wheat aid shipped in $t$; MT divided by 1,000 \\
+Instrument ($Z$) & Lag US wheat production $\times$ avg.\ prob.\ of any US food aid & \texttt{US\_wheat\_production} (lagged) $\times$ \texttt{fadum\_avg} & 1,000 MT $\times$ share of years 1971--2006 with any US food aid \\
+Main controls ($W$) & Weather; US GDP, oil price, Democratic president $\times\,\overline{D}_i$; country averages $\times$ year FE & \texttt{all\_Precip\_*}, \texttt{all\_Temp\_*}, \texttt{USA\_rgdpch}, \texttt{oil\_price\_2011\_USD}, \texttt{US\_president\_democ}, \texttt{*\_avg}, \texttt{ln\_rgdpch} & Monthly weather (also $\times\,\overline{D}_i$); averages of income, US military and economic aid, cereal production and imports, each $\times$ year FE; country FE (\texttt{risocode}); region-year FE (\texttt{wb\_region}) \\
+\bottomrule
+\end{tabularx}}
+
+\medskip\noindent
+Sample: \nObs{} observations, \nCountries{} countries, 36 years (unbalanced).
+
+\subsection{Reconciling differences}\label{sec:reconcile}
+
+All coefficients and standard errors match the published Table 2, column 6 to five decimals. The table lists what we had to get right.
+
+{\renewcommand{\arraystretch}{1.4}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}L>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+Possible source & What we checked & Effect on $\beta$ \\
+\midrule
+Data version & Authors' \texttt{FAid\_Final.dta}, unmodified & None \\
+Sample restrictions and missing values & Complete cases on all variables, 1971--2006 & Gives exactly 4,089 obs. \\
+Construction of variables & Lag of US production built before dropping pre-1971 years (otherwise 1971 is lost); reduced form scaled $\times$1,000 & Needed to match \\
+Controls & Average recipient income $\times$ year FE is used by the authors but not listed in Table 2 & Without it: \bNoIncome \\
+Sample weights & None (unweighted, as in paper) & None \\
+Fixed effects and dropped singletons & Country and region-year FE partialled out; no singletons dropped & None \\
+Standard errors & Clustered by country; small-sample correction for OLS, reduced form, first stage, none for 2SLS (\texttt{ivreg2} default) & SE only: 2SLS SE \seIVcorr{} with correction \\
+Software defaults & R matrix algebra reproducing Stata \texttt{reg} and \texttt{ivreg2} & None \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Threats to internal validity}
+
+{\renewcommand{\arraystretch}{1.4}%
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}
+  L
+  >{\raggedright\arraybackslash}p{0.13\textwidth}
+  L
+  >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+Threat & Potential mechanism in this paper & Direction of bias & Addressed by the authors & Convincing? \\
+\midrule
+Omitted variable(s) & IV: slow trends in conflict of regular recipients that match US production; price effects of US harvests & Upward (trends); unclear (prices) & Region-year FE, cereal controls, placebo crops, instrument does not predict past aid & Partly; trends not fully ruled out (our extension) \\
+Reverse causality & OLS: conflict blocks delivery or attracts aid. IV: $\overline{D}_i$ measured over the same years as conflict & OLS down/up; IV upward & IV for OLS problem; $\overline{D}_i$ not addressed & OLS: yes. $\overline{D}_i$: no \\
+Measurement error & Aid shipped is not aid received or stolen & OLS toward zero & IV removes classical error & Yes \\
+Sample selection & Unbalanced panel (4,089 of 4,500 possible obs.); data may be missing more often in war years & Unclear & Not discussed & Minor concern \\
+Other: weak IV & $F$ = 12.1, close to 10 & Toward OLS (zero) & Report KP $F$ & Mostly \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Reproducibility checklist}
+
+\begin{itemize}[label=$\boxtimes$, leftmargin=*, itemsep=2pt]
+  \item A README file describes the folder structure, the software and package versions, and the order in which the scripts are run.
+  \item One master script runs the whole analysis, starting from the raw data.
+  \item The raw data are not modified; all cleaning is done in code.
+  \item The code only uses relative file paths.
+  \item Every table and figure in the report is produced by a script.
+  \item Random seeds are set wherever results depend on simulation or bootstrapping. (Not needed: no simulation.)
+\end{itemize}
+
+\textit{Use of AI tools.} We used AI tools (Codex and Claude) to help write and debug the R code, to check our numbers against the paper, and to edit the language of the report.
+
+% ===========================================================================
+\clearpage
+\section{Code}\label{sec:code}
+% ===========================================================================
+
+Master script \texttt{problem\_set\_3/replicate.R}, run with \texttt{Rscript --vanilla replicate.R} from inside \texttt{problem\_set\_3}.
+
+\lstinputlisting{../replicate.R}
+
+\end{document}

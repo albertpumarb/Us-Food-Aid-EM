@@ -12,6 +12,9 @@ quadratic trends to both stages of the baseline IV model.
     ├── replicate.R      master script: runs the whole analysis from the raw data
     ├── data/
     │   └── FAid_Final.dta   authors' data, unmodified
+    ├── report/
+    │   ├── 22580716_25753450_22611693_26748053_PS3.pdf   submitted report
+    │   └── 22580716_25753450_22611693_26748053_PS3.tex   its LaTeX source
     └── results/         created by replicate.R (not tracked in git)
 
 ## Reproduce the results
@@ -37,6 +40,16 @@ writes these files to `results/`:
 | `numbers.tex` | Numbers in the text | Every number quoted in the report, as LaTeX macros |
 | `estimates.csv` | Appendix A.3 | All estimates, incl. the check without the income control |
 | `figure_data.csv`, `session.txt` | Supporting | Plotted data and R session details |
+
+## Build the report
+
+The submitted report is `report/22580716_25753450_22611693_26748053_PS3.pdf`.
+To rebuild it, run `replicate.R` first (the report reads its tables, figure and
+numbers from `results/`), then compile the source twice from inside `report/`:
+
+    cd report
+    pdflatex 22580716_25753450_22611693_26748053_PS3.tex
+    pdflatex 22580716_25753450_22611693_26748053_PS3.tex
 
 ## Data source
 
