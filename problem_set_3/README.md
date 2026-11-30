@@ -7,9 +7,10 @@ trends to both stages of the baseline IV model.
 
 ## Reproduce the results
 
-Run from the repository root with R 4.2.2 and its bundled recommended package
+From the repository root, enter the PS3 folder, then run the script using R 4.2.2 and its bundled recommended package
 `foreign` 0.8-83. No additional packages are required.
 
+    cd problem_set_3
     Rscript --vanilla replicate.R
 
 `replicate.R` reads `data/FAid_Final.dta`, constructs the analysis sample and
