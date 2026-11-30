@@ -2,27 +2,41 @@
 
 Problem Set 3 replication of Nunn and Qian (2014), American Economic Review
 104(6), 1630–1666. We reproduce Table 2, column 6, and the recipient-group
-comparison in Figures 3 and 4. The extension adds country-specific linear
-trends to both stages of the baseline IV model.
+comparison in Figures 3 and 4. The extension adds country-specific linear and
+quadratic trends to both stages of the baseline IV model.
+
+## Folder structure
+
+    problem_set_3/
+    ├── README.md        this file
+    ├── replicate.R      master script: runs the whole analysis from the raw data
+    ├── data/
+    │   └── FAid_Final.dta   authors' data, unmodified
+    └── results/         created by replicate.R (not tracked in git)
 
 ## Reproduce the results
 
-From the repository root, enter the PS3 folder, then run the script using R 4.2.2 and its bundled recommended package
-`foreign` 0.8-83. No additional packages are required.
+Requirements: R (tested with 4.2.2 and 4.6.1). The only package used is
+`foreign`, which ships with every standard R installation, so nothing needs to
+be installed. From the repository root:
 
     cd problem_set_3
     Rscript --vanilla replicate.R
 
-`replicate.R` reads `data/FAid_Final.dta`, constructs the analysis sample and
-controls, estimates both specifications, and checks the baseline against Table 2.
-It creates the following report inputs and supporting files under `results/`.
+The script runs in under a minute. It reads `data/FAid_Final.dta`, builds the
+analysis sample (4,089 country-years, 125 countries) and the controls, estimates
+all specifications, and stops with an error if the baseline does not match the
+published Table 2, column 6 to five decimals. It needs no random seed. It then
+writes these files to `results/`:
 
-| Output | Contents |
-| --- | --- |
-| `main.tex` | Published and replicated estimates for Table 2, column 6 |
-| `extension.tex` | Baseline and country-trend estimates and first-stage diagnostics |
-| `conflict_and_wheat.pdf` | Two-panel reconstruction of Figures 3 and 4 |
-| `estimates.csv`, `figure_data.csv`, `session.txt` | Numeric results, plotted data, and R session details |
+| Output | Used in the report as | Contents |
+| --- | --- | --- |
+| `main.tex` | Table 1 | Published vs. replicated OLS, reduced form, first stage and 2SLS (Table 2, column 6) |
+| `extension.tex` | Table 2 | Baseline, linear-trend and quadratic-trend 2SLS estimates with first-stage diagnostics |
+| `conflict_and_wheat.pdf` | Figure 1 | Two-panel reconstruction of the paper's Figures 3 and 4 |
+| `numbers.tex` | Numbers in the text | Every number quoted in the report, as LaTeX macros |
+| `estimates.csv` | Appendix A.3 | All estimates, incl. the check without the income control |
+| `figure_data.csv`, `session.txt` | Supporting | Plotted data and R session details |
 
 ## Data source
 
@@ -34,5 +48,6 @@ Economic Association, licensed under
 The full archive, original Stata code, and original output are available from
 the publisher.
 
-### Members
-Albert Pumar 25-753-450, Gian-Franco Suter 22-580-716, Gabriel Roshardt 22-611-693, Adam Branny 26-784-053
+## Members
+
+Albert Pumar 25-753-450, Gian-Franco Suter 22-580-716, Gabriel Roshardt 22-611-693, Adam Branny 26-748-053

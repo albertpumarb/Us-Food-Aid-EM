@@ -1,4 +1,4 @@
-# Run from the project root with Rscript --vanilla replicate.R.
+# Run from inside problem_set_3 with Rscript --vanilla replicate.R.
 # foreign is a recommended package distributed with standard R installations.
 d <- foreign::read.dta(file.path("data", "FAid_Final.dta"),
                        convert.factors = FALSE)
@@ -59,13 +59,22 @@ estimate <- function(specification, label) {
   t_ratio <- fits[, "beta"] / fits[, "se"]
   p <- 2 * pt(-abs(t_ratio), df = g - 1)
   p[4] <- 2 * pnorm(-abs(t_ratio[4]))
+  # 2SLS standard error with the same small-sample correction as OLS (for Appendix A.3).
+  se_iv_corrected <- fit(y, x, z)["se"]
   data.frame(specification = label, model = c("OLS", "Reduced form", "First stage", "2SLS"),
              fits, p = p, n = n, clusters = g, residual_df = df,
-             first_stage_F = t_ratio[3]^2, row.names = NULL)
+             first_stage_F = t_ratio[3]^2, se_iv_corrected = se_iv_corrected,
+             row.names = NULL)
 }
 base <- estimate(baseline, "Baseline")
 trends <- estimate(update(baseline, ~ . + country:time), "Country trends")
-results <- rbind(base, trends)
+s$time2 <- s$time^2
+quad <- estimate(update(baseline, ~ . + country:time + country:time2), "Country quadratic trends")
+# Check for Appendix A.3: Table 2 does not list average recipient income x year FE.
+no_income <- estimate(reformulate(c("country", "region_year", setdiff(controls, country_averages),
+                                    paste0("year_fe:", setdiff(country_averages, "gdp_avg"))),
+                                  intercept = FALSE), "Without income x year FE")
+results <- rbind(base, trends, quad, no_income)
 
 # Published Table 2, column 6, panels A, B, D and C, in that order.
 published <- rbind(
@@ -85,20 +94,28 @@ table_tex <- function(path, header, rows, column_format) {
                line(header), "\\midrule", apply(rows, 1, line),
                "\\bottomrule", "\\end{tabular}"), path)
 }
+stars <- function(p) ifelse(p < 0.01, "$^{***}$", ifelse(p < 0.05, "$^{**}$",
+                       ifelse(p < 0.1, "$^{*}$", "")))
+cell <- function(b, se, p) sprintf("%.5f%s (%.5f)", b, stars(p), se)
 table_tex("results/main.tex", c("Table 2, column 6", "Published", "Replication"),
-          cbind(base$model, sprintf("%.5f (%.5f)", published[, 1], published[, 2]),
-                sprintf("%.5f (%.5f)", base$beta, base$se)), "lrr")
+          rbind(cbind(c("OLS", "Reduced form ($\\times$1,000)", "First stage", "2SLS"),
+                      cell(published[, 1], published[, 2], base$p),
+                      cell(base$beta, base$se, base$p)),
+                c("First-stage $F$ statistic", "12.10", sprintf("%.2f", base$first_stage_F[1])),
+                c("Observations", "4,089", format(n, big.mark = ",")),
+                c("Countries", "125", g)), "lrr")
 extension_rows <- function(x) {
   iv <- x[x$model == "2SLS", ]
   fs <- x[x$model == "First stage", ]
-  c(sprintf("%.5f (%.5f)", iv$beta, iv$se), sprintf("%.4f", iv$p),
-    sprintf("%.5f (%.5f)", fs$beta, fs$se), sprintf("%.2f", fs$first_stage_F),
-    iv$n, iv$clusters)
+  c(cell(iv$beta, iv$se, iv$p), sprintf("%.3f", iv$p),
+    cell(fs$beta, fs$se, fs$p), sprintf("%.2f", fs$first_stage_F),
+    format(iv$n, big.mark = ","), iv$clusters)
 }
-table_tex("results/extension.tex", c("Statistic", "Baseline", "Country trends"),
-          cbind(c("2SLS coefficient (SE)", "2SLS $p$-value", "First stage (SE)",
-                  "Clustered first-stage Wald $F$", "Country-years", "Countries"),
-                extension_rows(base), extension_rows(trends)), "lrr")
+table_tex("results/extension.tex",
+          c("", "(1) Baseline", "(2) + Linear trends", "(3) + Quadratic trends"),
+          cbind(c("2SLS effect of wheat aid", "2SLS $p$-value", "First stage",
+                  "First-stage $F$ statistic", "Observations", "Countries"),
+                extension_rows(base), extension_rows(trends), extension_rows(quad)), "lrrr")
 
 # Figures 3 and 4 in one two-panel chart, using the common regression sample.
 s$group <- ifelse(s$fadum_avg < 0.30, "Irregular recipients", "Regular recipients")
@@ -116,4 +133,31 @@ for (group_name in unique(sort(annual$group))) {
   abline(lm(intra_state ~ wheat_million, a), col = "#702C3D", lwd = 2)
 }
 invisible(dev.off())
+
+# Numbers quoted in the report text, so none are typed by hand.
+group_p <- sapply(c("Irregular recipients", "Regular recipients"), function(k) {
+  summary(lm(intra_state ~ lag_wheat, subset(annual, group == k)))$coefficients[2, 4]
+})
+iv <- base[base$model == "2SLS", ]
+iv_t <- trends[trends$model == "2SLS", ]
+iv_q <- quad[quad$model == "2SLS", ]
+mean_aid <- 27.61  # paper's sample mean of wheat aid, thousand MT (introduction)
+numbers <- c(
+  bOLS = sprintf("%.5f", base$beta[1]), seOLS = sprintf("%.5f", base$se[1]),
+  bOLSpp = sprintf("%.3f", 100 * base$beta[1]), seOLSpp = sprintf("%.3f", 100 * base$se[1]),
+  bIV = sprintf("%.5f", iv$beta), seIV = sprintf("%.5f", iv$se),
+  bIVpp = sprintf("%.3f", 100 * iv$beta), pIV = sprintf("%.3f", iv$p),
+  seIVcorr = sprintf("%.5f", iv$se_iv_corrected),
+  Fbase = sprintf("%.2f", base$first_stage_F[1]),
+  tenPct = sprintf("%.2f", 100 * iv$beta * 0.1 * mean_aid),
+  meanPct = sprintf("%.1f", 100 * iv$beta * mean_aid),
+  bTrend = sprintf("%.5f", iv_t$beta), seTrend = sprintf("%.5f", iv_t$se),
+  pTrend = sprintf("%.3f", iv_t$p), Ftrend = sprintf("%.2f", trends$first_stage_F[1]),
+  pctDrop = sprintf("%.0f", 100 * (1 - iv_t$beta / iv$beta)),
+  bNoIncome = sprintf("%.5f", no_income$beta[4]),
+  bQuad = sprintf("%.5f", iv_q$beta), seQuad = sprintf("%.5f", iv_q$se),
+  pQuad = sprintf("%.3f", iv_q$p), Fquad = sprintf("%.2f", quad$first_stage_F[1]),
+  pIrregular = sprintf("%.2f", unname(group_p[1])), pRegular = unname(ifelse(group_p[2] < 0.001, "< 0.001", sprintf("= %.3f", group_p[2]))),
+  nObs = format(n, big.mark = ","), nCountries = g)
+writeLines(sprintf("\\newcommand{\\%s}{%s}", names(numbers), numbers), "results/numbers.tex")
 print(results, row.names = FALSE)
