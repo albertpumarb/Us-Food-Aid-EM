@@ -32,3 +32,6 @@ Economic Association, licensed under
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 The full archive, original Stata code, and original output are available from
 the publisher.
+
+### Members
+Albert Pumar 25-753-450, Gian-Franco Suter 22-580-716, Gabriel Roshardt 22-611-693, Adam Branny 26-784-053
