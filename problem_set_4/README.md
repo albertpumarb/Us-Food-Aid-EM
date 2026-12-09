@@ -1,0 +1,76 @@
+# Problem Set 4: interactive website
+
+A website that explains Nunn and Qian (2014), "US Food Aid and Civil Conflict",
+to a general audience. It reuses the Problem Set 3 replication: the same data,
+the same main estimate (Table 2, column 6) and the same country-trends extension.
+
+**Live site:** https://albertpumarb.github.io/Us-Food-Aid-EM/ (after GitHub Pages is switched on, see below)
+
+## What is where
+
+    docs/                     the website (this folder is what GitHub Pages serves)
+    ├── index.html            all text and page structure
+    ├── css/style.css         colours, fonts, layout
+    ├── js/app.js             the globe, charts, table, calculator and quizzes
+    ├── data/results.json     every number on the site (written by build_data.py)
+    ├── data/world-110m.json  country shapes for the globe (Natural Earth, via world-atlas)
+    └── vendor/               D3 and topojson-client, copied in so the site has no external scripts
+    problem_set_4/
+    ├── build_data.py         computes results.json from the authors' data
+    ├── country_codes.csv     ISO codes and coordinates used to place countries on the globe
+    └── README.md             this file
+
+## How the numbers get onto the site
+
+`build_data.py` is a Python port of `problem_set_3/replicate.R`. It reads
+`problem_set_3/data/FAid_Final.dta`, re-estimates OLS, first stage, reduced form
+and 2SLS for the baseline model and for the two country-trend extensions, and
+writes `docs/data/results.json`. It stops with an error unless the baseline
+matches the published Table 2, column 6 to five decimals. No number in a chart
+or in the results table is typed by hand.
+
+To rebuild the data file (needs Python 3 with pandas and numpy), from the repository root:
+
+    pip install pandas numpy
+    python problem_set_4/build_data.py
+
+## Look at the site on your own computer
+
+The page loads its data files, so it needs a small local server. From the repository root:
+
+    python -m http.server 8000 -d docs
+
+Then open http://localhost:8000 in a browser.
+
+## Edit the site
+
+- Text, headlines, summary box, exam questions: `docs/index.html`
+- Colours and fonts: the variables at the top of `docs/css/style.css`
+- Chart behaviour: `docs/js/app.js` (one clearly marked block per chart)
+
+Commit and push to `main`; GitHub Pages updates the public site within a minute or two.
+
+## Publish with GitHub Pages (one-time, repository owner)
+
+Settings → Pages → "Build and deployment": Source = "Deploy from a branch",
+Branch = `main`, folder = `/docs`, Save. The site then appears at the link above.
+Test the public link in a private browser window.
+
+## What the site contains (Problem Set 4 requirements)
+
+| Requirement | Where on the site |
+| --- | --- |
+| Summary box, question and takeaways in plain language | "The paper in 60 seconds" |
+| Intuitive headline for every section | all sections |
+| At least one table | "The exact numbers" (published vs. replicated vs. extension) |
+| At least one chart with dynamic functionality | Globe (year slider), harvest lottery chart (recipient threshold and year range change the sample), estimate chart (model version and confidence level), aid calculator (slider) |
+| Three exam-style questions below the charts | "Three exam-style questions", progressively harder, with hints and solutions |
+
+## Sources and credits
+
+- Nunn, N., & Qian, N. (2014). US Food Aid and Civil Conflict. *American Economic Review*, 104(6), 1630–1666. Data: authors' replication package, CC BY 4.0.
+- Christian, P., & Barrett, C. B. (2017). Revisiting the Effect of Food Aid on Conflict. World Bank Policy Research Working Paper 8171.
+- D3 (ISC licence), topojson-client (ISC), world-atlas / Natural Earth (public domain).
+- Fonts: Fraunces, Inter, JetBrains Mono, STIX Two Text (SIL Open Font License), loaded from Google Fonts.
+
+*Use of AI tools.* The website code was written with AI assistance (Claude), as the course encourages for Problem Set 4.
