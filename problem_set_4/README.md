@@ -56,15 +56,32 @@ Settings → Pages → "Build and deployment": Source = "Deploy from a branch",
 Branch = `main`, folder = `/docs`, Save. The site then appears at the link above.
 Test the public link in a private browser window.
 
-## What the site contains (Problem Set 4 requirements)
+## How the site is organised
+
+One HTML file with six pages that the menu switches between (the address ends in
+`#overview`, `#puzzle`, `#lottery`, `#result`, `#caveats` or `#exam`):
+
+| Page | Content |
+| --- | --- |
+| Overview | Globe with year slider, summary box "The paper in 60 seconds", abstract (plain language and original) |
+| 1 The puzzle | Simulator with made-up data: why a simple comparison of aid and conflict misleads |
+| 2 The harvest lottery | Raw-data chart (the paper's Figures 3 and 4); sliders change the recipient threshold and the years |
+| 3 The result | Estimate chart with model and confidence-level toggles, results table, aid calculator |
+| How sure? | Four caveats, including our country-trends extension |
+| Exam questions | Three exam-style questions, progressively harder, with hints and solutions |
+
+Colours (set once at the top of `docs/css/style.css`): background `#0B0F14`,
+text `#F4FFF6`, accent lime `#C0FF3E`, blue `#4361EE`.
+
+## Problem Set 4 requirements
 
 | Requirement | Where on the site |
 | --- | --- |
-| Summary box, question and takeaways in plain language | "The paper in 60 seconds" |
-| Intuitive headline for every section | all sections |
-| At least one table | "The exact numbers" (published vs. replicated vs. extension) |
-| At least one chart with dynamic functionality | Globe (year slider), harvest lottery chart (recipient threshold and year range change the sample), estimate chart (model version and confidence level), aid calculator (slider) |
-| Three exam-style questions below the charts | "Three exam-style questions", progressively harder, with hints and solutions |
+| Summary box, question and takeaways in plain language | Overview, "The paper in 60 seconds" |
+| Intuitive headline for every section | every page |
+| At least one table | "The exact numbers" on page 3 (published vs. replicated vs. extension) |
+| At least one chart with dynamic functionality | Globe (year slider), harvest lottery chart (threshold and year range change the sample), estimate chart (model version and confidence level), aid calculator, Step 1 simulator |
+| Three exam-style questions below the charts | last page, after the three chart pages |
 
 ## Sources and credits
 

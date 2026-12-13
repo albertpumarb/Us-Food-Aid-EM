@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23070a12'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8b24a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c0ff3e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,31 +18,33 @@
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Food aid &amp; conflict</a>
-  <nav aria-label="Sections">
-    <a href="#summary">Summary</a>
-    <a href="#puzzle">The puzzle</a>
-    <a href="#lottery">The harvest lottery</a>
-    <a href="#result">The result</a>
-    <a href="#doubts">How sure?</a>
-    <a href="#exam">Exam questions</a>
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>Food aid &amp; conflict</a>
+  <nav aria-label="Pages" id="tabs">
+    <a href="#overview" data-view="overview">Overview</a>
+    <a href="#puzzle" data-view="puzzle"><i>1</i> The puzzle</a>
+    <a href="#lottery" data-view="lottery"><i>2</i> The harvest lottery</a>
+    <a href="#result" data-view="result"><i>3</i> The result</a>
+    <a href="#caveats" data-view="caveats">How sure?</a>
+    <a href="#exam" data-view="exam">Exam questions</a>
   </nav>
 </header>
 
 <main id="top">
 
+<div class="view" id="overview" data-view="overview">
 <!-- ================================================================ HERO -->
 <section class="hero" aria-labelledby="heroTitle">
   <div class="hero-copy">
     <p class="eyebrow">Nunn &amp; Qian · American Economic Review · 2014</p>
     <h1 id="heroTitle">Does food aid <em>fuel</em> war?</h1>
-    <p class="lede">Every year the United States ships wheat to dozens of poor countries. Two economists asked an uncomfortable question: can that food end up keeping civil wars alive? We rebuilt their answer from the original data.</p>
+    <p class="lede">The US ships wheat to dozens of poor countries every year. Can that food keep civil wars alive? We rebuilt the answer from the original data.</p>
     <div class="hero-stats">
       <div><b>125</b><span>countries</span></div>
       <div><b>36</b><span>years, 1971 to 2006</span></div>
       <div><b>4,089</b><span>country-years</span></div>
     </div>
-    <a class="cta" href="#summary">Read the 60-second version <span aria-hidden="true">↓</span></a>
+    <a class="cta" href="#puzzle">Start the 3-step tour <span aria-hidden="true">→</span></a>
+    <a class="cta-2" href="#summaryBox">or read the 60-second version ↓</a>
   </div>
 
   <div class="globe-wrap">
@@ -66,43 +68,24 @@
   </div>
 </section>
 
-<!-- ============================================================= SUMMARY -->
-<section id="summary" class="section">
-  <div class="summary-box glass reveal tilt">
+<section class="section" id="summaryBox">
+  <div class="summary-box glass reveal">
     <p class="eyebrow">The paper in 60 seconds</p>
     <h2>More food aid, longer civil wars</h2>
     <div class="summary-grid">
-      <div>
-        <h3>The question</h3>
-        <p>Food aid is meant to reduce hunger. But in a country at war, armed groups can steal or tax aid shipments and use them to feed and pay fighters. Does US food aid make civil conflict more likely in the countries that receive it?</p>
-      </div>
-      <div>
-        <h3>Why it is hard</h3>
-        <p>Aid and war influence each other. Donors send more food where people suffer, and less where trucks cannot get through. Simply comparing countries with more and less aid tells us nothing about cause and effect.</p>
-      </div>
-      <div>
-        <h3>The trick</h3>
-        <p>The weather in Kansas. After a bumper US wheat harvest, the government buys up the surplus and ships it abroad as aid the next year. The size of the harvest has nothing to do with wars overseas, so it works like a lottery for how much aid goes out.</p>
-      </div>
-      <div>
-        <h3>The finding</h3>
-        <p>More aid means more conflict. For a country with average aid, 10% more wheat raises the chance of civil conflict in that year by about <b>0.7 percentage points</b>. The effect comes from existing wars lasting longer, not from new wars starting.</p>
-      </div>
+      <div><h3>The question</h3><p>Does US food aid make civil conflict more likely in the countries that receive it?</p></div>
+      <div><h3>Why it is hard</h3><p>War changes how much aid arrives, so comparing countries with more and less aid says nothing about cause.</p></div>
+      <div><h3>The trick</h3><p>After a big US wheat harvest, more aid goes out. The harvest depends on US weather, not on wars abroad.</p></div>
+      <div><h3>The finding</h3><p>10% more aid raises the yearly chance of civil conflict by about <b>0.7 percentage points</b>. Existing wars last longer; new ones do not start.</p></div>
     </div>
     <div class="takeaways">
-      <div class="take"><span class="take-num" id="kpiIv">+0.25</span><span class="take-label">percentage points more conflict risk per extra 1,000 tons of wheat aid</span></div>
-      <div class="take"><span class="take-num">17.6%</span><span class="take-label">of all country-years in the data had a civil conflict</span></div>
-      <div class="take"><span class="take-num">✓</span><span class="take-label">we reproduced the paper's main estimate exactly, to five decimals</span></div>
+      <div class="take"><span class="take-num" id="kpiIv">+0.25</span><span class="take-label">points more conflict risk per extra 1,000 tons of wheat aid</span></div>
+      <div class="take"><span class="take-num">17.6%</span><span class="take-label">of country-years in the data had a civil conflict</span></div>
+      <div class="take"><span class="take-num">✓</span><span class="take-label">we reproduced the paper's main estimate to five decimals</span></div>
     </div>
-    <p class="fineprint">Important: the result is about conflicts that are already going on. It does not say that aid should stop. It says that how aid is delivered in war zones matters.</p>
-  </div>
-</section>
-
-<!-- ============================================================ ABSTRACT -->
-<section id="abstract" class="section narrow">
-  <div class="reveal">
-    <p class="eyebrow">In the authors' words, and in ours</p>
-    <h2>The abstract, translated</h2>
+    <details class="more abstract-more">
+      <summary>Read the abstract, in plain language or in the original</summary>
+    
     <div class="seg" role="tablist" aria-label="Abstract version">
       <button role="tab" aria-selected="true" aria-controls="absPlain" id="tabPlain">Plain language</button>
       <button role="tab" aria-selected="false" aria-controls="absOriginal" id="tabOriginal">Original abstract</button>
@@ -119,62 +102,58 @@
         <footer>Nunn, N., &amp; Qian, N. (2014). US Food Aid and Civil Conflict. <cite>American Economic Review</cite>, 104(6), 1630–1666.</footer>
       </blockquote>
     </div>
+  </details>
   </div>
+  <nav class="tour" aria-label="Tour">
+    <a href="#puzzle"><span>Step 1</span>The puzzle<em>Why comparing countries fails</em></a>
+    <a href="#lottery"><span>Step 2</span>The harvest lottery<em>See the pattern in the raw data</em></a>
+    <a href="#result"><span>Step 3</span>The result<em>The estimate and how stable it is</em></a>
+  </nav>
 </section>
 
-<!-- ============================================================== PUZZLE -->
-<section id="puzzle" class="section">
-  <div class="split">
-    <div class="reveal">
-      <p class="eyebrow">Step 1 · The puzzle</p>
-      <h2>Why a simple comparison gets it wrong</h2>
-      <p>The obvious approach is to check whether countries have more conflict in years when they get more aid. Do that and you find <b>nothing</b>: the estimated link is almost exactly zero.</p>
-      <p>But that zero is not trustworthy, because the arrow runs both ways. War changes how much aid arrives:</p>
-      <ul class="bullets">
-        <li><b>War blocks aid.</b> Ships cannot unload and trucks cannot pass, so countries in conflict get <em>less</em> food. This hides any harmful effect of aid.</li>
-        <li><b>War attracts aid.</b> Hunger rises during fighting, so donors send <em>more</em>. This would make aid look harmful even if it were not.</li>
-      </ul>
-      <p>To find the effect of aid on war, we need changes in aid that have nothing to do with what is happening inside the receiving country.</p>
-    </div>
-    <figure class="diagram glass reveal tilt" aria-labelledby="diagCap">
-      <svg viewBox="0 0 460 330" role="img" aria-label="Diagram: the US wheat harvest changes food aid, food aid may change conflict, and conflict also changes food aid.">
-        <defs>
-          <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0FF3E"/></marker>
-          <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eb6263"/></marker>
-          <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7C8882"/></marker>
-        </defs>
-        <g class="node"><rect x="20" y="24" width="180" height="62" rx="14"/><text x="110" y="50">US wheat harvest</text><text class="sub" x="110" y="70">driven by US weather</text></g>
-        <g class="node"><rect x="20" y="236" width="180" height="62" rx="14"/><text x="110" y="262">Food aid received</text><text class="sub" x="110" y="282">the cause we study</text></g>
-        <g class="node"><rect x="270" y="236" width="170" height="62" rx="14"/><text x="355" y="262">Civil conflict</text><text class="sub" x="355" y="282">the outcome</text></g>
-        <path class="edge gold" d="M110,88 L110,232" marker-end="url(#arrG)"/>
-        <text class="edge-label" x="122" y="150">big harvest,</text>
-        <text class="edge-label" x="122" y="168">more aid next year</text>
-        <path class="edge gold" d="M202,256 L266,256" marker-end="url(#arrG)"/>
-        <text class="edge-label q" x="234" y="246" text-anchor="middle">?</text>
-        <path class="edge red dashed" d="M266,280 L202,280" marker-end="url(#arrR)"/>
-        <text class="edge-label red" x="234" y="316" text-anchor="middle">war also changes aid</text>
-        <path class="edge neutral dashed" d="M200,60 C330,66 355,140 355,232" marker-end="url(#arrN)"/>
-        <line class="cross" x1="318" y1="112" x2="338" y2="132"/><line class="cross" x1="338" y1="112" x2="318" y2="132"/>
-        <text class="edge-label muted" x="350" y="108">no direct link</text>
-        <text class="edge-label muted" x="350" y="90">assumed:</text>
-      </svg>
-      <figcaption id="diagCap">The harvest moves aid, but (by assumption) affects wars abroad only through aid. That lets it isolate the gold arrow from the red one.</figcaption>
-    </figure>
-  </div>
+</div>
 
+<div class="view" id="puzzle" data-view="puzzle" hidden>
+<section class="section">
+  <div class="reveal">
+    <p class="eyebrow">Step 1 · The puzzle</p>
+    <h2>Why a simple comparison gets it wrong</h2>
+    <p class="intro">Compare aid and conflict directly and you find nothing. But war also changes how much aid arrives, and that can hide the truth. Try it: the true effect below is fixed, yet the simple comparison moves when you move the sliders.</p>
+  </div>
+  <div class="card glass reveal sim">
+    <div class="sim-controls">
+      <label class="control">
+        <span class="control-label"><b>War blocks aid.</b> Ports close and trucks cannot pass: <output id="blockOut">strong</output></span>
+        <input type="range" id="simBlock" min="0" max="100" step="5" value="60">
+      </label>
+      <label class="control">
+        <span class="control-label"><b>War attracts aid.</b> Hunger rises, donors send more: <output id="attractOut">weak</output></span>
+        <input type="range" id="simAttract" min="0" max="100" step="5" value="20">
+      </label>
+      <div class="sim-read">
+        <div><span class="sim-num" id="simTrue">+0.25</span><span class="sim-label"><i class="key key-true"></i>True effect of aid (fixed)</span></div>
+        <div><span class="sim-num" id="simNaive">0.00</span><span class="sim-label"><i class="key key-naive"></i>What the simple comparison finds</span></div>
+      </div>
+      <p class="chart-read" id="simRead" aria-live="polite"></p>
+    </div>
+    <div id="simChart"></div>
+  </div>
+  <p class="fineprint reveal sim-note">In the real data the simple comparison gives −0.005, almost exactly zero. Step 2 shows how the authors get around the problem.</p>
   <aside class="quick glass reveal" aria-label="Quick check">
     <p class="quick-q"><span class="quick-tag">Quick check</span>Suppose fighting makes it harder to deliver food. What does that do to a simple comparison of aid and conflict?</p>
     <div class="quick-opts"><button type="button" data-ok="0" data-why="Blocked deliveries mean countries at war receive less aid. That pulls the comparison the other way.">It makes aid look more harmful than it is</button><button type="button" data-ok="1" data-why="Countries at war get less aid, so high conflict goes together with low aid. That masks any effect of aid on conflict.">It hides a harmful effect of aid</button><button type="button" data-ok="0" data-why="The comparison is only fair if aid does not respond to conflict. Here it does.">Nothing, the comparison is still fair</button></div>
     <p class="quick-fb" aria-live="polite"></p>
   </aside>
 </section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#overview">← Overview</a><a class="pg next" href="#lottery">Step 2: The harvest lottery →</a></nav>
+</div>
 
-<!-- ============================================================= LOTTERY -->
-<section id="lottery" class="section">
+<div class="view" id="lottery" data-view="lottery" hidden>
+<section class="section">
   <div class="reveal">
     <p class="eyebrow">Step 2 · The natural experiment</p>
-    <h2>The harvest lottery: you can see it in the raw data</h2>
-    <p class="intro">Each dot is one year. It shows how big last year's US wheat harvest was, and what share of countries had a civil conflict. If aid feeds conflict, big harvests should be followed by more conflict, but only in the countries that actually receive the aid.</p>
+    <h2>The harvest lottery</h2>
+    <p class="intro">A big US harvest means more aid the next year, but only for countries that regularly receive it. So if aid feeds conflict, conflict should rise after big harvests in those countries and nowhere else. Each dot is one year.</p>
   </div>
 
   <div class="card glass reveal">
@@ -197,9 +176,34 @@
     <p class="chart-read" id="lotteryRead" aria-live="polite"></p>
     <details class="more">
       <summary>How to read this chart, and what it does not prove</summary>
-      <p>This rebuilds Figures 3 and 4 of the paper. The lines are simple straight-line fits through the dots. The slope tells you how much the share of countries in conflict changes when last year's US harvest is 10 million tons larger.</p>
-      <p>No other factors are held constant here, so the chart is a description and not a causal estimate. The formal estimate in the next section controls for weather, oil prices, each country's fixed characteristics and anything that hits a whole world region in a given year.</p>
-      <p>Try moving the threshold: the pattern for regular recipients stays, which suggests it does not depend on one arbitrary cut-off.</p>
+      <p>This rebuilds Figures 3 and 4 of the paper. The lines are straight-line fits. Nothing else is held constant here, so the chart describes the data and is not yet a causal estimate. Step 3 adds the controls.</p>
+    </details>
+    <details class="more">
+      <summary>Show the logic as a diagram</summary>
+<figure class="diagram" aria-labelledby="diagCap">
+      <svg viewBox="0 0 460 330" role="img" aria-label="Diagram: the US wheat harvest changes food aid, food aid may change conflict, and conflict also changes food aid.">
+        <defs>
+          <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0ff3e"/></marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+          <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d879c"/></marker>
+        </defs>
+        <g class="node"><rect x="20" y="24" width="180" height="62" rx="14"/><text x="110" y="50">US wheat harvest</text><text class="sub" x="110" y="70">driven by US weather</text></g>
+        <g class="node"><rect x="20" y="236" width="180" height="62" rx="14"/><text x="110" y="262">Food aid received</text><text class="sub" x="110" y="282">the cause we study</text></g>
+        <g class="node"><rect x="270" y="236" width="170" height="62" rx="14"/><text x="355" y="262">Civil conflict</text><text class="sub" x="355" y="282">the outcome</text></g>
+        <path class="edge gold" d="M110,88 L110,232" marker-end="url(#arrG)"/>
+        <text class="edge-label" x="122" y="150">big harvest,</text>
+        <text class="edge-label" x="122" y="168">more aid next year</text>
+        <path class="edge gold" d="M202,256 L266,256" marker-end="url(#arrG)"/>
+        <text class="edge-label q" x="234" y="246" text-anchor="middle">?</text>
+        <path class="edge red dashed" d="M266,280 L202,280" marker-end="url(#arrR)"/>
+        <text class="edge-label red" x="234" y="316" text-anchor="middle">war also changes aid</text>
+        <path class="edge neutral dashed" d="M200,60 C330,66 355,140 355,232" marker-end="url(#arrN)"/>
+        <line class="cross" x1="318" y1="112" x2="338" y2="132"/><line class="cross" x1="338" y1="112" x2="318" y2="132"/>
+        <text class="edge-label muted" x="350" y="108">no direct link</text>
+        <text class="edge-label muted" x="350" y="90">assumed:</text>
+      </svg>
+      <figcaption id="diagCap">The harvest moves aid, but (by assumption) affects wars abroad only through aid. That lets it isolate the gold arrow from the red one.</figcaption>
+    </figure>
     </details>
   </div>
 
@@ -209,13 +213,15 @@
     <p class="quick-fb" aria-live="polite"></p>
   </aside>
 </section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#puzzle">← Step 1: The puzzle</a><a class="pg next" href="#result">Step 3: The result →</a></nav>
+</div>
 
-<!-- ============================================================== RESULT -->
-<section id="result" class="section">
+<div class="view" id="result" data-view="result" hidden>
+<section class="section">
   <div class="reveal">
     <p class="eyebrow">Step 3 · The estimate</p>
-    <h2>The main result: aid raises the risk of conflict</h2>
-    <p class="intro">Using only the changes in aid that come from the harvest lottery, the effect of aid on conflict is clearly above zero. The simple comparison sits at zero. Switch between versions of the model to see how stable the answer is.</p>
+    <h2>Aid raises the risk of conflict</h2>
+    <p class="intro">Using only the harvest-driven changes in aid, the effect is clearly above zero. Switch the model version to see how stable it is.</p>
   </div>
 
   <div class="card glass reveal">
@@ -266,7 +272,7 @@
   <div class="card glass reveal calc">
     <div>
       <h3>What does that mean in practice?</h3>
-      <p>The average country in the data receives about 27,600 tons of US wheat aid per year and has a 17.6% chance of being in a civil conflict. Move the slider to send more aid and see what the paper's estimate implies.</p>
+      <p>The average country gets about 27,600 tons of US wheat aid a year and has a 17.6% chance of civil conflict. Send more and see what the estimate implies.</p>
       <label class="control">
         <span class="control-label">Extra wheat aid per year: <output id="aidOut">+2,800 tons</output></span>
         <input type="range" id="aidSlider" min="0" max="27.6" step="0.1" value="2.8">
@@ -283,37 +289,41 @@
     <p class="quick-fb" aria-live="polite"></p>
   </aside>
 </section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#lottery">← Step 2: The harvest lottery</a><a class="pg next" href="#caveats">How sure are we? →</a></nav>
+</div>
 
-<!-- ============================================================== DOUBTS -->
-<section id="doubts" class="section">
+<div class="view" id="caveats" data-view="caveats" hidden>
+<section class="section">
   <div class="reveal">
-    <p class="eyebrow">Step 4 · The fine print</p>
+    <p class="eyebrow">The fine print</p>
     <h2>How much should we trust this?</h2>
-    <p class="intro">The paper replicates exactly and the direction of the effect holds up in our checks. Its exact size is less certain. These are the main reasons for caution.</p>
+    <p class="intro">The direction of the effect holds up. Its exact size is less certain. Open a card for the reason.</p>
   </div>
   <div class="doubt-grid">
     <details class="doubt glass reveal">
       <summary><span class="badge serious">Main concern</span>Two slow trends that happen to move together</summary>
-      <p>US wheat production drifts up and down over decades. If conflict in regular aid recipients follows a similar slow pattern for unrelated reasons, the harvest lottery picks up that coincidence. Christian and Barrett (2017) argue that this could produce the paper's result.</p>
-      <p><b>Our check:</b> we let every country have its own trend. With a straight-line trend the effect shrinks by about a third (0.00171) but stays clearly positive. With a curved trend it returns to the original size (0.00264). Trends only remove smooth drifts, not cycles of five to ten years, so this does not fully settle it.</p>
+      <p>US wheat production drifts over decades. If conflict in regular recipients drifts the same way for unrelated reasons, the lottery picks up a coincidence (Christian and Barrett, 2017).</p>
+      <p><b>Our check:</b> give every country its own trend. The effect shrinks by a third with straight trends (0.00171) and returns to full size with curved ones (0.00264). It stays positive, but trends cannot remove cycles of five to ten years.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge warn">Worth knowing</span>The lottery is only moderately strong</summary>
-      <p>The harvest has to move aid enough to be useful. The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10, and falls to about 10 with country trends. A weak lottery makes the uncertainty ranges less reliable and pulls the estimate towards the simple comparison, which here is zero. So weakness is more likely to understate than overstate the effect.</p>
+      <p>The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10. A weak lottery pulls the estimate towards the simple comparison, which is zero here, so it is more likely to understate the effect than to overstate it.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge warn">Worth knowing</span>Could harvests affect wars in another way?</summary>
-      <p>A big US harvest lowers world wheat prices. Cheaper wheat hurts farmers and helps consumers abroad, and either could change conflict without any aid. The model compares countries within the same region and year and controls for each country's cereal production and imports, which absorbs much of this. The authors also show that US crops that are never shipped as aid, such as oranges and grapes, have no effect on conflict.</p>
+      <p>A big harvest also lowers world wheat prices, which could change conflict without any aid. The model compares countries within the same region and year and controls for cereal production and imports. US crops that are never shipped as aid, such as oranges, show no effect on conflict.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge info">Scope</span>Who and what the result applies to</summary>
-      <p>The estimate describes aid that moves with US harvests, which mostly goes to regular recipients. It may not apply to emergency aid sent in a sudden crisis. It is also about conflict <em>incidence</em>: the paper's further analysis shows that aid prolongs existing conflicts and does not start new ones.</p>
+      <p>The estimate describes aid that moves with US harvests, which mostly reaches regular recipients. It may not apply to emergency aid in a sudden crisis. And it is about ongoing conflicts: aid prolongs them, it does not start new ones.</p>
     </details>
   </div>
 </section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#result">← Step 3: The result</a><a class="pg next" href="#exam">Exam questions →</a></nav>
+</div>
 
-<!-- ================================================================ EXAM -->
-<section id="exam" class="section">
+<div class="view" id="exam" data-view="exam" hidden>
+<section class="section">
   <div class="reveal">
     <p class="eyebrow">Test yourself</p>
     <h2>Three exam-style questions</h2>
@@ -394,6 +404,8 @@
     <button type="button" class="ghost mark-done" data-q="q3" aria-pressed="false">Mark as solved</button>
   </article>
 </section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#caveats">← How sure are we?</a><span></span></nav>
+</div>
 
 </main>
 

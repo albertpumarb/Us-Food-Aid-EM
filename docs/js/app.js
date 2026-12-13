@@ -57,20 +57,34 @@
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     $$(".reveal").forEach((el) => io.observe(el));
 
-    // Progress bar, nav state, active link
+    // Pages: each .view is one page, chosen by the #hash in the address
     const nav = $("#nav"), bar = $("#progressBar");
-    const links = $$(".nav nav a");
-    const targets = links.map((a) => $(a.getAttribute("href")));
-    function onScroll() {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
-      nav.classList.toggle("scrolled", window.scrollY > 30);
-      let active = -1;
-      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < window.innerHeight * 0.4) active = i; });
-      links.forEach((a, i) => a.classList.toggle("active", i === active));
+    const views = $$(".view"), links = $$("#tabs a");
+    function show(hash) {
+      let id = (hash || "").replace("#", "") || "overview", scrollTarget = null;
+      let view = views.find((v) => v.id === id);
+      if (!view) {                                    // a #anchor inside one of the pages
+        scrollTarget = document.getElementById(id);
+        view = scrollTarget ? scrollTarget.closest(".view") : views[0];
+        if (!scrollTarget) id = view.id;
+      }
+      views.forEach((v) => { v.hidden = v !== view; });
+      links.forEach((a) => {
+        const on = a.dataset.view === view.id;
+        a.classList.toggle("active", on);
+        if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
+      });
+      bar.style.width = (views.indexOf(view) / (views.length - 1)) * 100 + "%";
+      if (scrollTarget) scrollTarget.scrollIntoView(); else window.scrollTo(0, 0);
+      document.dispatchEvent(new CustomEvent("viewchange", { detail: view.id }));
     }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    window.addEventListener("hashchange", () => show(location.hash));
+    document.addEventListener("click", (ev) => {      // same-hash clicks still navigate
+      const a = ev.target.closest('a[href^="#"]');
+      if (a && a.getAttribute("href") === location.hash) show(location.hash);
+    });
+    show(location.hash);
+    window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.scrollY > 30), { passive: true });
 
     // Gentle 3D tilt on selected cards (pointer devices only)
     if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
@@ -115,7 +129,7 @@
       ctx.clearRect(0, 0, w, h);
       stars.forEach((s) => {
         const y = (((s.y * h - window.scrollY * s.depth) % h) + h) % h;
-        ctx.globalAlpha = s.a; ctx.fillStyle = "#F4FFF6";
+        ctx.globalAlpha = s.a; ctx.fillStyle = "#cfd8ea";
         ctx.beginPath(); ctx.arc(s.x * w, y, s.r, 0, 6.283); ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -134,7 +148,7 @@
     const byId = new Map(R.countries.map((c) => [c.id, c]));
     R.countries.forEach((c) => { c.byYear = new Map(c.years.map((y, i) => [y, { conflict: c.conflict[i], aid: c.aid[i] }])); });
     const US_ID = "840", ORIGIN = [-98.5, 39];           // US wheat belt (Kansas)
-    const ramp = d3.interpolateRgbBasis(["#161D26", "#2A3A2C", "#6F9A2A", "#C0FF3E"]);
+    const ramp = d3.interpolateRgbBasis(["#161d2e", "#232f73", "#3a55dc", "#9aabff"]);
     const graticule = d3.geoGraticule10();
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
     const path = d3.geoPath(projection, ctx);
@@ -195,12 +209,12 @@
 
       // Atmosphere glow
       const glow = ctx.createRadialGradient(cx, cy, radius * 0.96, cx, cy, radius * 1.22);
-      glow.addColorStop(0, "rgba(67, 97, 238, 0.32)"); glow.addColorStop(0.35, "rgba(192, 255, 62, 0.10)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      glow.addColorStop(0, "rgba(67, 97, 238, 0.55)"); glow.addColorStop(0.4, "rgba(67, 97, 238, 0.14)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.22, 0, 6.283); ctx.fill();
 
       // Ocean
       const sea = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.4, radius * 0.05, cx, cy, radius);
-      sea.addColorStop(0, "#141B33"); sea.addColorStop(1, "#0B0F14");
+      sea.addColorStop(0, "#141c2c"); sea.addColorStop(1, "#080b10");
       ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.045)"; ctx.lineWidth = 0.6; ctx.beginPath(); path(graticule); ctx.stroke();
 
@@ -208,7 +222,7 @@
       features.forEach((f) => {
         const c = byId.get(f.id);
         ctx.beginPath(); path(f);
-        ctx.fillStyle = c ? ramp(Math.pow(c.regularity, 0.8)) : (f.id === US_ID ? "#2B3440" : "#141A22");
+        ctx.fillStyle = c ? ramp(Math.pow(c.regularity, 0.8)) : (f.id === US_ID ? "#3b4452" : "#131922");
         if (state.hover === f.id) ctx.fillStyle = d3.color(ctx.fillStyle).brighter(0.7).formatRgb();
         ctx.fill();
       });
@@ -217,7 +231,7 @@
       if (us) { ctx.strokeStyle = "rgba(192, 255, 62, 0.9)"; ctx.lineWidth = 1.1; ctx.beginPath(); path(us); ctx.stroke(); }
 
       // Rim light
-      ctx.strokeStyle = "rgba(120, 145, 255, 0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = "rgba(127, 149, 255, 0.45)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 6.283); ctx.stroke();
 
       // Shipments (lifted arcs) and conflicts
       const center = [-state.rot[0], -state.rot[1]];
@@ -233,7 +247,7 @@
           const height = 0.06 + 0.14 * (dist / Math.PI);
           const strength = Math.min(1, Math.sqrt(d.aid / 400));
           const steps = 36;
-          ctx.strokeStyle = `rgba(192, 255, 62, ${0.12 + 0.55 * strength})`;
+          ctx.strokeStyle = `rgba(192, 255, 62, ${0.14 + 0.55 * strength})`;
           ctx.lineWidth = 0.5 + 2.3 * strength;
           ctx.beginPath();
           let pen = false;
@@ -248,23 +262,23 @@
           if (!reduceMotion) { // a grain travelling along the arc
             const u = (seconds * 0.22 + i * 0.137) % 1;
             const [x, y, front] = lifted(interp(u), height * Math.sin(Math.PI * u));
-            if (front) { ctx.fillStyle = "rgba(236, 255, 205, 0.95)"; ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.4 * strength, 0, 6.283); ctx.fill(); }
+            if (front) { ctx.fillStyle = "rgba(240, 255, 200, 0.95)"; ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.4 * strength, 0, 6.283); ctx.fill(); }
           }
         }
         if (d.conflict && d3.geoDistance(center, dest) < Math.PI / 2 - 0.05) {
           const [x, y] = projection(dest);
           const pulse = reduceMotion ? 0.5 : (seconds * 0.7 + i * 0.31) % 1;
-          ctx.strokeStyle = `rgba(235, 98, 99, ${0.7 * (1 - pulse)})`; ctx.lineWidth = 1.4;
+          ctx.strokeStyle = `rgba(255, 107, 107, ${0.7 * (1 - pulse)})`; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(x, y, 3.5 + pulse * 9, 0, 6.283); ctx.stroke();
-          ctx.fillStyle = "#eb6263"; ctx.strokeStyle = "rgba(11,15,20,0.9)"; ctx.lineWidth = 1.5;
+          ctx.fillStyle = "#ff6b6b"; ctx.strokeStyle = "rgba(11,15,20,0.9)"; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.283); ctx.fill(); ctx.stroke();
         }
       });
       // Origin marker
       if (d3.geoDistance(center, ORIGIN) < Math.PI / 2) {
         const [x, y] = projection(ORIGIN);
-        ctx.fillStyle = "#C0FF3E"; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill();
-        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(230, 255, 200, 0.9)"; ctx.textAlign = "center";
+        ctx.fillStyle = "#c0ff3e"; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill();
+        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(244, 255, 246, 0.9)"; ctx.textAlign = "center";
         ctx.fillText("US wheat belt", x, y - 9);
       }
     }
@@ -321,10 +335,66 @@
     playBtn.addEventListener("click", () => setPlaying(!state.playing));
     new IntersectionObserver((e) => { state.visible = e[0].isIntersecting; }, { threshold: 0.02 }).observe(canvas);
     window.addEventListener("resize", () => { resize(); draw(performance.now()); });
+    document.addEventListener("viewchange", (ev) => { if (ev.detail === "overview") { resize(); draw(performance.now()); } });
 
     resize(); setYear(1971, false); setPlaying(state.playing);
     draw(0);
     requestAnimationFrame(frame);
+  }
+
+
+  /* =================================================== STEP 1: SIMULATOR */
+  // Made-up data that shows how feedback from war to aid distorts a simple comparison.
+  function initSim() {
+    const TRUE = 0.25, N = 220;
+    const block = $("#simBlock"), attract = $("#simAttract");
+    const rnd = d3.randomNormal.source(d3.randomLcg(42))(0, 1);
+    const base = d3.range(N).map(() => ({ u: rnd(), e1: rnd(), e2: rnd() }));   // u = how much war pressure a country-year has
+    const W = 520, H = 380, M = { top: 28, right: 16, bottom: 46, left: 50 };
+    const x = d3.scaleLinear().domain([0, 60]).range([M.left, W - M.right]);
+    const y = d3.scaleLinear().domain([0, 40]).range([H - M.bottom, M.top]);
+    const svg = d3.select("#simChart").append("svg").attr("class", "chart").attr("viewBox", `0 0 ${W} ${H}`)
+      .attr("role", "img").attr("aria-label", "Illustration with made-up data: conflict risk against wheat aid, with the true effect and the simple comparison as two lines");
+    svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1", M.left).attr("x2", W - M.right).attr("y1", (d) => y(d)).attr("y2", (d) => y(d));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`).call(d3.axisBottom(x).ticks(6).tickSize(4).tickPadding(7));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((d) => d + "%").tickSize(0).tickPadding(8)).call((s) => s.select(".domain").remove());
+    svg.append("text").attr("class", "axis-title").attr("x", (M.left + W - M.right) / 2).attr("y", H - 6).attr("text-anchor", "middle").text("Wheat aid received (1,000 tons)");
+    svg.append("text").attr("class", "axis-title").attr("x", 4).attr("y", 12).text("Chance of civil conflict");
+    svg.append("text").attr("class", "axis-title").attr("x", W - M.right).attr("y", 12).attr("text-anchor", "end").text("Illustration with made-up data");
+    const dots = svg.append("g").selectAll("circle").data(base).join("circle").attr("class", "sim-dot").attr("r", 3.2);
+    const trueLine = svg.append("line").attr("class", "fit").attr("stroke", css("--accent")).attr("stroke-dasharray", "7 6");
+    const naiveLine = svg.append("line").attr("class", "fit").attr("stroke", "#fff").attr("stroke-width", 3);
+    const word = (v) => (v < 15 ? "off" : v < 45 ? "weak" : v < 75 ? "strong" : "very strong");
+
+    function render(animate) {
+      const b = +block.value / 100, a = +attract.value / 100;
+      const pts = base.map((d) => {
+        const aid = Math.max(0, Math.min(60, 30 + (a - b) * 9 * d.u + 8 * d.e1));
+        return { x: aid, y: Math.max(0, Math.min(40, 18 + 5 * d.u + TRUE * (aid - 30) + 2.5 * d.e2)) };
+      });
+      const mx = d3.mean(pts, (d) => d.x), my = d3.mean(pts, (d) => d.y);
+      // What a regression of conflict on aid converges to in this made-up world (omitted variable bias formula)
+      const d = (a - b) * 9, slope = TRUE + (5 * d) / (d * d + 64);
+      const dur = animate && !reduceMotion ? 250 : 0;
+      dots.data(pts).transition().duration(dur).attr("cx", (d) => x(d.x)).attr("cy", (d) => y(d.y));
+      const line = (sel, s) => sel.transition().duration(dur).attr("x1", x(4)).attr("x2", x(56)).attr("y1", y(my + s * (4 - mx))).attr("y2", y(my + s * (56 - mx)));
+      line(trueLine, TRUE); line(naiveLine, slope);
+      $("#simNaive").textContent = Math.abs(slope) < 0.005 ? "0.00" : fmt.signed(slope, 2);
+      $("#blockOut").textContent = word(+block.value); $("#attractOut").textContent = word(+attract.value);
+      const gap = slope - TRUE;
+      $("#simRead").innerHTML = +block.value < 15 && +attract.value < 15
+        ? "<b>War does not touch aid.</b> Only in this world is the simple comparison right. Reality is rarely this kind."
+        : Math.abs(gap) < 0.04
+        ? "<b>The two forces cancel.</b> Only then does the simple comparison show the true effect, and nobody can know that from the data alone."
+        : slope < -0.04 ? "<b>Aid now looks like it prevents conflict.</b> Countries at war receive less aid, so low aid and high conflict go together."
+        : slope < 0.06 ? "<b>Aid looks harmless.</b> Blocked deliveries hide its true effect. This is what the real data look like."
+        : gap < 0 ? "<b>The effect looks smaller than it is.</b> Blocked deliveries hide part of it."
+        : "<b>The effect looks bigger than it is.</b> Aid flows to places that are already in trouble.";
+    }
+    block.addEventListener("input", () => render(true));
+    attract.addEventListener("input", () => render(true));
+    $("#simTrue").textContent = fmt.signed(TRUE, 2);
+    render(false);
   }
 
   /* ======================================================== HARVEST LOTTERY */
@@ -334,7 +404,7 @@
     const W = 520, H = 330, M = { top: 14, right: 16, bottom: 44, left: 46 };
     const groups = [
       { key: "irregular", label: "Irregular recipients", color: css("--blue") },
-      { key: "regular", label: "Regular recipients", color: css("--orange") },
+      { key: "regular", label: "Regular recipients", color: css("--accent") },
     ];
     const harvest = R.harvest_prev_year;
     const xs = Object.values(harvest);
@@ -450,7 +520,7 @@
     const x = d3.scaleLinear().domain([-0.1, 0.6]).range([M.left, W - M.right]);
     const rows = [
       { key: "ols", label: "Simple comparison", sub: "(OLS)", color: css("--neutral"), y: 82 },
-      { key: "iv", label: "Harvest method", sub: "(2SLS)", color: css("--gold"), y: 142 },
+      { key: "iv", label: "Harvest method", sub: "(2SLS)", color: css("--accent"), y: 142 },
     ];
     svg.append("g").attr("class", "grid").selectAll("line").data(x.ticks(7)).join("line")
       .attr("x1", (d) => x(d)).attr("x2", (d) => x(d)).attr("y1", M.top + 14).attr("y2", H - M.bottom);
@@ -462,8 +532,8 @@
     svg.append("text").attr("class", "tick-label").attr("x", x(0)).attr("y", M.top - 4).attr("text-anchor", "middle").text("no effect");
 
     const ghost = svg.append("g").attr("class", "ghost-mark");
-    ghost.append("line").attr("class", "whisker").attr("stroke", css("--gold")).attr("y1", 198).attr("y2", 198);
-    ghost.append("circle").attr("r", 5).attr("fill", css("--gold")).attr("cy", 198);
+    ghost.append("line").attr("class", "whisker").attr("stroke", css("--accent")).attr("y1", 198).attr("y2", 198);
+    ghost.append("circle").attr("r", 5).attr("fill", css("--accent")).attr("cy", 198);
     ghost.append("text").attr("class", "direct-sub").attr("y", 202).attr("x", M.left - 18).attr("text-anchor", "end").text("Paper's model, for comparison");
 
     const g = svg.selectAll("g.row").data(rows).join("g").attr("class", "row");
@@ -568,7 +638,7 @@
     const x = d3.scaleLinear().domain([0, 35]).range([M.left, W - M.right]);
     svg.append("g").attr("class", "grid").selectAll("line").data(x.ticks(7)).join("line").attr("x1", (d) => x(d)).attr("x2", (d) => x(d)).attr("y1", M.top).attr("y2", H - M.bottom);
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`).call(d3.axisBottom(x).ticks(7).tickFormat((d) => d + "%").tickSize(4).tickPadding(6));
-    const bars = [{ label: "Average today", y: 22, color: css("--neutral") }, { label: "With extra aid", y: 68, color: css("--gold") }];
+    const bars = [{ label: "Average today", y: 22, color: css("--neutral") }, { label: "With extra aid", y: 68, color: css("--accent") }];
     const g = svg.selectAll("g.bar").data(bars).join("g").attr("class", "bar");
     g.append("text").attr("class", "direct-label").attr("x", M.left - 12).attr("y", (d) => d.y + 16).attr("text-anchor", "end").text((d) => d.label);
     g.append("rect").attr("x", x(0)).attr("y", (d) => d.y).attr("height", 24).attr("rx", 4).attr("fill", (d) => d.color);
@@ -643,6 +713,7 @@
   /* =================================================================== BOOT */
   initChrome();
   initQuizzes();
+  initSim();
   Promise.all([d3.json("data/results.json"), d3.json("data/world-110m.json")]).then(([R, world]) => {
     initGlobe(R, world);
     initLottery(R);
