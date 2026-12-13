@@ -115,7 +115,7 @@
       ctx.clearRect(0, 0, w, h);
       stars.forEach((s) => {
         const y = (((s.y * h - window.scrollY * s.depth) % h) + h) % h;
-        ctx.globalAlpha = s.a; ctx.fillStyle = "#cfd8ea";
+        ctx.globalAlpha = s.a; ctx.fillStyle = "#F4FFF6";
         ctx.beginPath(); ctx.arc(s.x * w, y, s.r, 0, 6.283); ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -134,7 +134,7 @@
     const byId = new Map(R.countries.map((c) => [c.id, c]));
     R.countries.forEach((c) => { c.byYear = new Map(c.years.map((y, i) => [y, { conflict: c.conflict[i], aid: c.aid[i] }])); });
     const US_ID = "840", ORIGIN = [-98.5, 39];           // US wheat belt (Kansas)
-    const ramp = d3.interpolateRgbBasis(["#1b2438", "#4a4534", "#8f7440", "#d9a84a"]);
+    const ramp = d3.interpolateRgbBasis(["#161D26", "#2A3A2C", "#6F9A2A", "#C0FF3E"]);
     const graticule = d3.geoGraticule10();
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
     const path = d3.geoPath(projection, ctx);
@@ -195,12 +195,12 @@
 
       // Atmosphere glow
       const glow = ctx.createRadialGradient(cx, cy, radius * 0.96, cx, cy, radius * 1.22);
-      glow.addColorStop(0, "rgba(120, 170, 255, 0.30)"); glow.addColorStop(0.35, "rgba(232, 178, 74, 0.10)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      glow.addColorStop(0, "rgba(67, 97, 238, 0.32)"); glow.addColorStop(0.35, "rgba(192, 255, 62, 0.10)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.22, 0, 6.283); ctx.fill();
 
       // Ocean
       const sea = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.4, radius * 0.05, cx, cy, radius);
-      sea.addColorStop(0, "#16213a"); sea.addColorStop(1, "#070b15");
+      sea.addColorStop(0, "#141B33"); sea.addColorStop(1, "#0B0F14");
       ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.045)"; ctx.lineWidth = 0.6; ctx.beginPath(); path(graticule); ctx.stroke();
 
@@ -208,16 +208,16 @@
       features.forEach((f) => {
         const c = byId.get(f.id);
         ctx.beginPath(); path(f);
-        ctx.fillStyle = c ? ramp(Math.pow(c.regularity, 0.8)) : (f.id === US_ID ? "#3a4257" : "#121828");
+        ctx.fillStyle = c ? ramp(Math.pow(c.regularity, 0.8)) : (f.id === US_ID ? "#2B3440" : "#141A22");
         if (state.hover === f.id) ctx.fillStyle = d3.color(ctx.fillStyle).brighter(0.7).formatRgb();
         ctx.fill();
       });
-      ctx.strokeStyle = "rgba(7, 10, 18, 0.9)"; ctx.lineWidth = 0.7; ctx.beginPath(); path(borders); ctx.stroke();
+      ctx.strokeStyle = "rgba(11, 15, 20, 0.9)"; ctx.lineWidth = 0.7; ctx.beginPath(); path(borders); ctx.stroke();
       const us = features.find((f) => f.id === US_ID);
-      if (us) { ctx.strokeStyle = "rgba(255, 225, 160, 0.9)"; ctx.lineWidth = 1.1; ctx.beginPath(); path(us); ctx.stroke(); }
+      if (us) { ctx.strokeStyle = "rgba(192, 255, 62, 0.9)"; ctx.lineWidth = 1.1; ctx.beginPath(); path(us); ctx.stroke(); }
 
       // Rim light
-      ctx.strokeStyle = "rgba(160, 195, 255, 0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = "rgba(120, 145, 255, 0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 6.283); ctx.stroke();
 
       // Shipments (lifted arcs) and conflicts
       const center = [-state.rot[0], -state.rot[1]];
@@ -233,7 +233,7 @@
           const height = 0.06 + 0.14 * (dist / Math.PI);
           const strength = Math.min(1, Math.sqrt(d.aid / 400));
           const steps = 36;
-          ctx.strokeStyle = `rgba(255, 214, 130, ${0.12 + 0.55 * strength})`;
+          ctx.strokeStyle = `rgba(192, 255, 62, ${0.12 + 0.55 * strength})`;
           ctx.lineWidth = 0.5 + 2.3 * strength;
           ctx.beginPath();
           let pen = false;
@@ -248,7 +248,7 @@
           if (!reduceMotion) { // a grain travelling along the arc
             const u = (seconds * 0.22 + i * 0.137) % 1;
             const [x, y, front] = lifted(interp(u), height * Math.sin(Math.PI * u));
-            if (front) { ctx.fillStyle = "rgba(255, 240, 200, 0.95)"; ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.4 * strength, 0, 6.283); ctx.fill(); }
+            if (front) { ctx.fillStyle = "rgba(236, 255, 205, 0.95)"; ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.4 * strength, 0, 6.283); ctx.fill(); }
           }
         }
         if (d.conflict && d3.geoDistance(center, dest) < Math.PI / 2 - 0.05) {
@@ -256,15 +256,15 @@
           const pulse = reduceMotion ? 0.5 : (seconds * 0.7 + i * 0.31) % 1;
           ctx.strokeStyle = `rgba(235, 98, 99, ${0.7 * (1 - pulse)})`; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(x, y, 3.5 + pulse * 9, 0, 6.283); ctx.stroke();
-          ctx.fillStyle = "#eb6263"; ctx.strokeStyle = "rgba(7,10,18,0.9)"; ctx.lineWidth = 1.5;
+          ctx.fillStyle = "#eb6263"; ctx.strokeStyle = "rgba(11,15,20,0.9)"; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.283); ctx.fill(); ctx.stroke();
         }
       });
       // Origin marker
       if (d3.geoDistance(center, ORIGIN) < Math.PI / 2) {
         const [x, y] = projection(ORIGIN);
-        ctx.fillStyle = "#ffe1a0"; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill();
-        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(255, 235, 195, 0.9)"; ctx.textAlign = "center";
+        ctx.fillStyle = "#C0FF3E"; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill();
+        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(230, 255, 200, 0.9)"; ctx.textAlign = "center";
         ctx.fillText("US wheat belt", x, y - 9);
       }
     }
