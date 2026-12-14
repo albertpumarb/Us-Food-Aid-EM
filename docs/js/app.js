@@ -69,8 +69,9 @@
         if (!scrollTarget) id = view.id;
       }
       views.forEach((v) => { v.hidden = v !== view; });
+      const exact = links.some((a) => a.getAttribute("href") === "#" + id);
       links.forEach((a) => {
-        const on = a.dataset.view === view.id;
+        const on = exact ? a.getAttribute("href") === "#" + id : a.dataset.view === view.id;
         a.classList.toggle("active", on);
         if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
       });
@@ -154,7 +155,7 @@
     const path = d3.geoPath(projection, ctx);
     const DEG = Math.PI / 180;
 
-    const state = { year: 1971, rot: [-15, -14], playing: !reduceMotion, dragging: false, lastInteract: 0, size: 0, radius: 0, visible: true, hover: null };
+    const state = { year: 1971, rot: [40, -18], fade: 1, intro: null, spin: 1, outro: 0, playing: !reduceMotion, dragging: false, lastInteract: 0, size: 0, radius: 0, visible: true, hover: null };
 
     function resize() {
       const box = canvas.getBoundingClientRect();
@@ -192,7 +193,7 @@
       const s = yearStats(y);
       const harvest = R.harvest_prev_year[y];
       caption.innerHTML = `The ${y - 1} US harvest was <b>${harvest.toFixed(0)} million tons</b>. In ${y}, the US shipped ` +
-        `<b>${(s.tons / 1000).toFixed(1)} million tons</b> of wheat aid to <b>${s.recipients}</b> countries. ` +
+        `<b>${(s.tons / 1000).toFixed(1)} million tons</b> of wheat aid to <b>${s.recipients}</b> of the countries in our data. ` +
         `<b>${s.conflicts}</b> of ${s.present} countries in the data were in civil conflict.`;
       if (fromUser) setPlaying(false);
     }
@@ -202,11 +203,8 @@
       playBtn.setAttribute("aria-label", on ? "Pause the animation" : "Play through the years");
     }
 
-    function draw(t) {
+    function drawBase() {
       const { w, h, radius } = state, cx = w / 2, cy = h / 2;
-      projection.rotate([state.rot[0], state.rot[1]]);
-      ctx.clearRect(0, 0, w, h);
-
       // Atmosphere glow
       const glow = ctx.createRadialGradient(cx, cy, radius * 0.96, cx, cy, radius * 1.22);
       glow.addColorStop(0, "rgba(67, 97, 238, 0.55)"); glow.addColorStop(0.4, "rgba(67, 97, 238, 0.14)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -229,18 +227,75 @@
       ctx.strokeStyle = "rgba(11, 15, 20, 0.9)"; ctx.lineWidth = 0.7; ctx.beginPath(); path(borders); ctx.stroke();
       const us = features.find((f) => f.id === US_ID);
       if (us) { ctx.strokeStyle = "rgba(192, 255, 62, 0.9)"; ctx.lineWidth = 1.1; ctx.beginPath(); path(us); ctx.stroke(); }
+    }
+
+    // Intro progress (0..1 per layer); null = fully shown
+    const ease = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
+    // Three regular recipients in different regions, for the opening arcs
+    const introTargets = ["Haiti", "Ethiopia", "Bangladesh"].map((n) => R.countries.find((c) => c.name === n))
+      .filter(Boolean);
+    function arcPath(dest, upto, alpha, width) {
+      const interp = d3.geoInterpolate(ORIGIN, dest), dist = d3.geoDistance(ORIGIN, dest);
+      const height = 0.06 + 0.14 * (dist / Math.PI), steps = 48;
+      ctx.strokeStyle = `rgba(192, 255, 62, ${alpha})`; ctx.lineWidth = width; ctx.lineCap = "round";
+      ctx.beginPath();
+      let pen = false, tip = null;
+      const n = Math.floor(steps * upto);
+      for (let s = 0; s <= n + 1; s++) {
+        const u = Math.min(s / steps, upto);
+        const [x, y, front] = lifted(interp(u), height * Math.sin(Math.PI * u));
+        if (!front) { pen = false; continue; }
+        if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        pen = true; tip = [x, y];
+      }
+      ctx.stroke();
+      return tip;
+    }
+    function drawIntro(t) {
+      const I = state.intro, { w, h, radius } = state, cx = w / 2, cy = h / 2;
+      if (I.land > 0) { ctx.globalAlpha = ease(I.land); drawBase(); ctx.globalAlpha = 1; }
+      if (I.rim > 0) {
+        ctx.strokeStyle = "rgba(127, 149, 255, 0.7)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * ease(I.rim)); ctx.stroke();
+      }
+      introTargets.forEach((c, k) => {
+        const u = ease(I.arcs * 1.6 - k * 0.3);
+        if (u <= 0) return;
+        const tip = arcPath([c.lng, c.lat], u, 0.85, 1.6);
+        if (tip) { ctx.fillStyle = "rgba(240, 255, 200, 0.95)"; ctx.beginPath(); ctx.arc(tip[0], tip[1], 1.8 + 0.6 * u, 0, 6.283); ctx.fill(); }
+      });
+      if (I.grain > 0) { // the single grain: appears at the centre, settles on the US wheat belt
+        const [kx, ky] = projection(ORIGIN), m = ease(I.settle);
+        const x = cx + (kx - cx) * m, y = cy + (ky - cy) * m;
+        const r = 3.2 + (1 - m) * 1.6;
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 6);
+        halo.addColorStop(0, `rgba(192, 255, 62, ${0.35 * I.grain})`); halo.addColorStop(1, "rgba(192, 255, 62, 0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 6, 0, 6.283); ctx.fill();
+        ctx.fillStyle = `rgba(192, 255, 62, ${I.grain})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      }
+    }
+
+    function draw(t) {
+      const { w, h, radius } = state, cx = w / 2, cy = h / 2;
+      projection.rotate([state.rot[0], state.rot[1]]);
+      ctx.clearRect(0, 0, w, h);
+      if (state.intro) { drawIntro(t); return; }
+
+      drawBase();
 
       // Rim light
       ctx.strokeStyle = "rgba(127, 149, 255, 0.45)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 6.283); ctx.stroke();
 
-      // Shipments (lifted arcs) and conflicts
+      // Shipments (lifted arcs) and conflicts; the whole layer fades when the year changes
       const center = [-state.rot[0], -state.rot[1]];
       const seconds = t / 1000;
       ctx.lineCap = "round";
+      ctx.globalAlpha = state.fade;
       R.countries.forEach((c, i) => {
         const d = c.byYear.get(state.year);
         if (!d) return;
         const dest = [c.lng, c.lat];
+        const destFront = d3.geoDistance(center, dest) < Math.PI / 2 - 0.05;
         if (d.aid > 0) {
           const interp = d3.geoInterpolate(ORIGIN, dest);
           const dist = d3.geoDistance(ORIGIN, dest);
@@ -259,14 +314,23 @@
             pen = true;
           }
           ctx.stroke();
+          if (destFront) { // landing point: where this shipment arrives
+            const [x, y] = projection(dest);
+            ctx.fillStyle = `rgba(192, 255, 62, ${0.5 + 0.5 * strength})`;
+            ctx.beginPath(); ctx.arc(x, y, 1.6 + 1.2 * strength, 0, 6.283); ctx.fill();
+          }
           if (!reduceMotion) { // a grain travelling along the arc
             const u = (seconds * 0.22 + i * 0.137) % 1;
             const [x, y, front] = lifted(interp(u), height * Math.sin(Math.PI * u));
             if (front) { ctx.fillStyle = "rgba(240, 255, 200, 0.95)"; ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.4 * strength, 0, 6.283); ctx.fill(); }
           }
         }
-        if (d.conflict && d3.geoDistance(center, dest) < Math.PI / 2 - 0.05) {
+        if (d.conflict && destFront) {
           const [x, y] = projection(dest);
+          if (d.aid > 0) { // aid and conflict in the same year: lime ring around the red dot
+            ctx.strokeStyle = "rgba(192, 255, 62, 0.95)"; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.arc(x, y, 6.2, 0, 6.283); ctx.stroke();
+          }
           const pulse = reduceMotion ? 0.5 : (seconds * 0.7 + i * 0.31) % 1;
           ctx.strokeStyle = `rgba(255, 107, 107, ${0.7 * (1 - pulse)})`; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(x, y, 3.5 + pulse * 9, 0, 6.283); ctx.stroke();
@@ -274,11 +338,13 @@
           ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.283); ctx.fill(); ctx.stroke();
         }
       });
+      ctx.globalAlpha = 1;
+      if (state.outro > 0) introTargets.forEach((c) => arcPath([c.lng, c.lat], 1, 0.85 * state.outro, 1.6));
       // Origin marker
       if (d3.geoDistance(center, ORIGIN) < Math.PI / 2) {
         const [x, y] = projection(ORIGIN);
         ctx.fillStyle = "#c0ff3e"; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill();
-        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(244, 255, 246, 0.9)"; ctx.textAlign = "center";
+        ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = `rgba(244, 255, 246, ${0.9 * Math.min(1, state.fade + (state.spin >= 1 ? 1 : 0))})`; ctx.textAlign = "center";
         ctx.fillText("US wheat belt", x, y - 9);
       }
     }
@@ -288,11 +354,20 @@
     function frame(t) {
       const dt = Math.min(64, t - last); last = t;
       if (state.visible) {
-        if (!state.dragging && !reduceMotion && t - state.lastInteract > 2500) state.rot[0] += dt * 0.0045;
-        if (state.playing) {
-          yearClock += dt;
-          if (yearClock > 1500) { yearClock = 0; setYear(state.year >= 2006 ? 1971 : state.year + 1, false); }
+        if (!state.intro) state.spin = Math.min(1, state.spin + dt / 2500);   // ease into rotation
+        state.outro = Math.max(0, state.outro - dt / 900);
+        if (!state.dragging && !reduceMotion && !state.intro && t - state.lastInteract > 2500) state.rot[0] += dt * 0.0045 * state.spin * state.spin;
+        if (state.intro && state.introT0 != null) {   // opening timeline, in ms after "Tap to enter"
+          const e = t - state.introT0, I = state.intro, cl = (u) => Math.min(1, Math.max(0, u));
+          I.grain = cl(e / 450); I.rim = cl((e - 350) / 950); I.land = cl((e - 850) / 850);
+          I.settle = cl((e - 1150) / 700); I.arcs = cl((e - 1700) / 900);
+          if (e > 2900) { state.intro = null; state.fade = 0; state.outro = 1; yearClock = 0; }
         }
+        if (state.playing && !state.intro) {
+          yearClock += dt;
+          if (yearClock > 3000) { yearClock = 0; setYear(state.year >= 2006 ? 1971 : state.year + 1, false); }
+          state.fade = Math.min(state.fade + dt / (state.spin < 1 ? 900 : 450), yearClock > 2650 ? (3000 - yearClock) / 350 : 1);
+        } else state.fade = Math.min(1, state.fade + dt / 900);
         draw(t);
       }
       requestAnimationFrame(frame);
@@ -338,8 +413,14 @@
     document.addEventListener("viewchange", (ev) => { if (ev.detail === "overview") { resize(); draw(performance.now()); } });
 
     resize(); setYear(1971, false); setPlaying(state.playing);
+    if (document.documentElement.classList.contains("intro-on") && !reduceMotion)
+      { state.intro = { grain: 0, rim: 0, land: 0, settle: 0, arcs: 0 }; state.spin = 0; }
     draw(0);
     requestAnimationFrame(frame);
+    return {
+      playIntro() { if (state.intro) { last = performance.now(); state.introT0 = last; } },
+      skipIntro() { state.intro = null; state.fade = 1; },
+    };
   }
 
 
@@ -473,7 +554,7 @@
         svg.select(".fit").transition().duration(dur).attr("opacity", fit ? 1 : 0)
           .attr("d", fit ? `M${x(x0)},${y(fit.a + fit.b * x0)}L${x(x1)},${y(fit.a + fit.b * x1)}` : null);
         svg.select(".slope-label").attr("x", W - M.right).attr("y", M.top + 10)
-          .text(fit ? `${fmt.signed(fit.b * 1000, 1)} points per 10 million tons` : "Too few years to fit a line");
+          .text(fit ? `${fmt.signed(fit.b * 1000, 1)} percentage points per 10 million tons` : "Too few years to fit a line");
       });
       panels.select(".panel-title span").text((g) => `${g.label} (${data[g.key].countries} countries)`);
       panels.select(".panel-sub").text((g) => g.key === "regular"
@@ -481,8 +562,8 @@
         : `Receive US food aid in fewer than ${thr.value}% of years`);
 
       const verdict = (f) => !f ? "cannot be estimated with so few years"
-        : Math.abs(f.t) > f.crit ? `<b>${f.b > 0 ? "rises" : "falls"} by ${Math.abs(f.b * 1000).toFixed(1)} percentage points</b> for every extra 10 million tons, a pattern too strong to be chance`
-        : `barely moves (${fmt.signed(f.b * 1000, 1)} points per extra 10 million tons, which is indistinguishable from zero)`;
+        : Math.abs(f.t) > f.crit ? `<b>${f.b > 0 ? "rises" : "falls"} by ${Math.abs(f.b * 1000).toFixed(1)} percentage points</b> for every extra 10 million tons. This is a raw pattern: it ignores trends and controls, which Step 3 adds`
+        : `barely moves (${fmt.signed(f.b * 1000, 1)} percentage points per extra 10 million tons, which is indistinguishable from zero)`;
       read.innerHTML = `<b>What this shows.</b> Among regular recipients, the share of countries in conflict ${verdict(data.regular.fit)}. ` +
         `Among irregular recipients, it ${verdict(data.irregular.fit)}.`;
       thrOut.textContent = thr.value + "%";
@@ -656,8 +737,8 @@
       const share = aid / meanAid;
       out.textContent = `+${fmt.int(Math.round(aid * 100) * 10)} tons (${share < 0.995 ? "+" + Math.round(share * 100) + "% of the average" : "double the average"})`;
       note.textContent = share > 0.5
-        ? "Careful: this assumes every extra ton has the same effect. For changes this large, that is an assumption the data cannot verify."
-        : "Small changes like this are where the estimate is most reliable.";
+        ? "Careful: this assumes every extra ton has the same effect, a straight line. For large changes treat it as a rough guide, not a precise prediction."
+        : "Changes of this size are well within the harvest-driven swings in aid the estimate is based on.";
     }
     slider.addEventListener("input", render);
     render();
@@ -710,20 +791,103 @@
     paint();
   }
 
+  /* ================================================================ OPENING */
+  // Loading phase (at least 1.4 s, until data and fonts are in), then "Tap to enter",
+  // then the globe draws itself. Shown once per session; see the script in <head>.
+  function initOpening(ready) {
+    const root = document.documentElement, box = $("#intro");
+    if (!root.classList.contains("intro-on")) return { done: Promise.resolve() };
+    const btn = $("#introEnter"), bar = $("#introBar"), status = $("#introStatus");
+    requestAnimationFrame(() => { bar.style.transform = "scaleX(0.82)"; });
+    const minWait = new Promise((r) => setTimeout(r, 1400));
+    const maxWait = new Promise((r) => setTimeout(r, 6000));   // never trap the visitor
+    let globe = null, entered = false;
+    Promise.race([Promise.all([ready, minWait]), maxWait]).then((res) => {
+      globe = (res && res[0]) || globe;
+      bar.style.transform = "scaleX(1)";
+      window.__introOk = true;
+      setTimeout(() => { box.classList.add("ready"); status.textContent = ""; btn.disabled = false; btn.focus({ preventScroll: true }); }, 350);
+    });
+    ready.then((g) => { globe = g; if (entered && g) g.skipIntro(); });
+    const behind = $$("main, #nav, footer");
+    behind.forEach((el) => { el.inert = true; });
+    const later = (ms, fn) => setTimeout(fn, reduceMotion ? 0 : ms);
+    function enter() {
+      if (entered || btn.disabled) return;
+      entered = true;
+      try { sessionStorage.setItem("foodaid-intro-seen", "1"); } catch (e) { /* ignore */ }
+      window.scrollTo(0, 0);
+      behind.forEach((el) => { el.inert = false; });
+      box.classList.add("leaving");
+      if (globe && !reduceMotion) globe.playIntro(); else if (globe) globe.skipIntro();
+      later(1350, () => root.classList.add("intro-copy"));
+      later(2150, () => root.classList.add("intro-fuel"));
+      later(2300, () => root.classList.add("intro-rest"));
+      setTimeout(() => {
+        root.classList.remove("intro-on", "intro-copy", "intro-fuel", "intro-rest");
+        if (document.activeElement === btn) btn.blur();
+        box.remove();
+      }, reduceMotion ? 750 : 3600);
+    }
+    function onKey(ev) {
+      if ((ev.key === "Enter" || ev.key === " ") && box.classList.contains("ready") && !entered) {
+        ev.preventDefault(); document.removeEventListener("keydown", onKey); enter();
+      }
+    }
+    btn.addEventListener("click", enter);
+    document.addEventListener("keydown", onKey);
+  }
+
+  // Faint, slowly turning globe behind the "Tap to enter" screen
+  function initIntroGlobe(world) {
+    const c = $("#introGlobe");
+    if (!c || !document.documentElement.classList.contains("intro-on")) return;
+    const ctx = c.getContext("2d");
+    const land = topojson.feature(world, world.objects.countries);
+    const proj = d3.geoOrthographic().clipAngle(90), path = d3.geoPath(proj, ctx), grat = d3.geoGraticule10();
+    let rot = 40, last = performance.now();
+    function size() {
+      const s = Math.min(window.innerWidth, window.innerHeight) * 0.86, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.style.width = c.style.height = s + "px"; c.width = c.height = s * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      proj.scale(s / 2 - 2).translate([s / 2, s / 2]);
+    }
+    function frame(t) {
+      if (!document.body.contains(c)) return;             // overlay removed: stop
+      if (!reduceMotion) rot += (t - last) * 0.006; last = t;   // about 6 degrees a second
+      proj.rotate([rot, -18]);
+      const s = c.width / Math.min(window.devicePixelRatio || 1, 2);
+      ctx.clearRect(0, 0, s, s);
+      ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "rgba(20, 28, 44, 0.9)"; ctx.fill();
+      ctx.beginPath(); path(grat); ctx.strokeStyle = "rgba(255, 255, 255, 0.05)"; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); path(land); ctx.fillStyle = "rgba(67, 97, 238, 0.32)"; ctx.fill();
+      ctx.strokeStyle = "rgba(127, 149, 255, 0.35)"; ctx.lineWidth = 0.5; ctx.stroke();
+      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "rgba(127, 149, 255, 0.45)"; ctx.lineWidth = 1; ctx.stroke();
+      requestAnimationFrame(frame);
+    }
+    size(); window.addEventListener("resize", size);
+    requestAnimationFrame((t) => { last = t; frame(t); c.classList.add("on"); });
+  }
+
   /* =================================================================== BOOT */
+  let resolveGlobe;
+  const globeReady = new Promise((r) => { resolveGlobe = r; });
+  initOpening(Promise.all([globeReady, document.fonts ? document.fonts.ready : null]).then(([g]) => g));
   initChrome();
   initQuizzes();
   initSim();
   Promise.all([d3.json("data/results.json"), d3.json("data/world-110m.json")]).then(([R, world]) => {
-    initGlobe(R, world);
+    initIntroGlobe(world);
+    resolveGlobe(initGlobe(R, world));
     initLottery(R);
     initResult(R);
     initCalc(R);
   }).catch((err) => {
     console.error(err);
+    resolveGlobe(null);
     const msg = document.createElement("p");
     msg.className = "chart-read";
     msg.textContent = "The data file could not be loaded. If you opened this page directly from disk, start a local server instead (see the README).";
-    $("#summary").prepend(msg);
+    $("#summaryBox").prepend(msg);
   });
 })();

@@ -8,11 +8,35 @@
 <meta name="description" content="An interactive, plain-language replication of Nunn & Qian (2014), 'US Food Aid and Civil Conflict'. Explore the data, the method and the result.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c0ff3e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
+<script>
+  // Opening: shown once per browser session, only when the visitor lands on the overview.
+  (function () {
+    try {
+      var h = location.hash;
+      if ((!h || h === "#overview") && !sessionStorage.getItem("foodaid-intro-seen")) {
+        document.documentElement.classList.add("intro-on");
+        setTimeout(function () { if (!window.__introOk) document.documentElement.classList.remove("intro-on"); }, 9000);
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      }
+    } catch (e) { /* storage blocked: skip the opening */ }
+  })();
+</script>
 </head>
 <body>
+
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <canvas id="introGlobe" aria-hidden="true"></canvas>
+  <div class="intro-inner">
+    <p class="intro-kicker">Nunn &amp; Qian · American Economic Review · 2014</p>
+    <p class="intro-title" id="introTitle">US food aid and civil conflict</p>
+    <div class="intro-load" aria-hidden="true"><span id="introBar"></span></div>
+    <p class="intro-status" id="introStatus" aria-live="polite">Loading 36 years of data</p>
+    <button class="intro-enter" id="introEnter" type="button" disabled><i aria-hidden="true"></i>Tap to enter</button>
+  </div>
+</div>
 
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
@@ -24,8 +48,8 @@
     <a href="#puzzle" data-view="puzzle"><i>1</i> The puzzle</a>
     <a href="#lottery" data-view="lottery"><i>2</i> The harvest lottery</a>
     <a href="#result" data-view="result"><i>3</i> The result</a>
-    <a href="#caveats" data-view="caveats">How sure?</a>
-    <a href="#exam" data-view="exam">Exam questions</a>
+    <a href="#caveats" data-view="result">How sure?</a>
+    <a href="#exam" data-view="result">Exam questions</a>
   </nav>
 </header>
 
@@ -36,12 +60,12 @@
 <section class="hero" aria-labelledby="heroTitle">
   <div class="hero-copy">
     <p class="eyebrow">Nunn &amp; Qian · American Economic Review · 2014</p>
-    <h1 id="heroTitle">Does food aid <em>fuel</em> war?</h1>
+    <h1 id="heroTitle"><span class="line"><span>Does food aid</span></span> <span class="line"><span><em>fuel</em> war?</span></span></h1>
     <p class="lede">The US ships wheat to dozens of poor countries every year. Can that food keep civil wars alive? We rebuilt the answer from the original data.</p>
     <div class="hero-stats">
       <div><b>125</b><span>countries</span></div>
       <div><b>36</b><span>years, 1971 to 2006</span></div>
-      <div><b>4,089</b><span>country-years</span></div>
+      <div><b>4,089</b><span>country-years (one country in one year)</span></div>
     </div>
     <a class="cta" href="#puzzle">Start the 3-step tour <span aria-hidden="true">→</span></a>
     <a class="cta-2" href="#summaryBox">or read the 60-second version ↓</a>
@@ -61,25 +85,25 @@
     <p class="globe-caption" id="globeCaption" aria-live="off"></p>
     <ul class="legend" aria-label="Globe legend">
       <li><i class="lg-arc"></i>Wheat aid shipment that year</li>
-      <li><i class="lg-conflict"></i>Civil conflict that year</li>
+      <li><i class="lg-conflict"></i>Civil conflict that year (ringed in lime if it also got aid)</li>
       <li><i class="lg-ramp"></i>How regularly a country gets US food aid (rarely → almost every year)</li>
     </ul>
-    <p class="hint">Drag the globe to turn it. Hover a country for details.</p>
+    <p class="hint">Raw data: what happened each year, not what caused it. Drag the globe to turn it; hover a country for details.</p>
   </div>
 </section>
 
 <section class="section" id="summaryBox">
   <div class="summary-box glass reveal">
     <p class="eyebrow">The paper in 60 seconds</p>
-    <h2>More food aid, longer civil wars</h2>
+    <h2>More food aid, more and longer civil wars</h2>
     <div class="summary-grid">
       <div><h3>The question</h3><p>Does US food aid make civil conflict more likely in the countries that receive it?</p></div>
-      <div><h3>Why it is hard</h3><p>War changes how much aid arrives, so comparing countries with more and less aid says nothing about cause.</p></div>
-      <div><h3>The trick</h3><p>After a big US wheat harvest, more aid goes out. The harvest depends on US weather, not on wars abroad.</p></div>
-      <div><h3>The finding</h3><p>10% more aid raises the yearly chance of civil conflict by about <b>0.7 percentage points</b>. Existing wars last longer; new ones do not start.</p></div>
+      <div><h3>Why it is hard</h3><p>War changes how much aid arrives, so comparing countries with more and less aid cannot tell cause from effect.</p></div>
+      <div><h3>The trick</h3><p>After a big US wheat harvest, more aid goes out, mostly to countries that get US aid regularly. The harvest depends on US weather, not on wars abroad, so comparing regular and occasional recipients after big and small harvests isolates the effect of aid.</p></div>
+      <div><h3>The finding</h3><p>10% more aid than the average country gets (about 2,800 tons) raises the yearly chance of civil conflict by about <b>0.7 percentage points</b>. Wars that have already started tend to last longer. There is no clear effect on new wars breaking out.</p></div>
     </div>
     <div class="takeaways">
-      <div class="take"><span class="take-num" id="kpiIv">+0.25</span><span class="take-label">points more conflict risk per extra 1,000 tons of wheat aid</span></div>
+      <div class="take"><span class="take-num" id="kpiIv">+0.25</span><span class="take-label">percentage points more conflict risk per extra 1,000 tons of wheat aid</span></div>
       <div class="take"><span class="take-num">17.6%</span><span class="take-label">of country-years in the data had a civil conflict</span></div>
       <div class="take"><span class="take-num">✓</span><span class="take-label">we reproduced the paper's main estimate to five decimals</span></div>
     </div>
@@ -94,7 +118,7 @@
       <p>We ask whether food donated by the United States changes the amount of fighting in the countries that receive it.</p>
       <p>To separate cause from coincidence, we use two facts. First, the US ships more food aid in the year after a large wheat harvest. Second, some countries receive US food aid almost every year, while others almost never do. A big harvest therefore means a lot more aid for the regulars and almost nothing extra for the rest.</p>
       <p>We find that more US food aid makes civil conflicts more common and makes them last longer. We find no clear effect on wars between countries, and no clear effect on new civil conflicts breaking out.</p>
-      <p>The effect appears strongest in countries that had a civil conflict in the recent past.</p>
+      <p>There are signs, though not firm proof, that the effect is strongest in countries that had a civil conflict in the recent past.</p>
     </div>
     <div class="abstract glass" id="absOriginal" role="tabpanel" aria-labelledby="tabOriginal" hidden>
       <blockquote>
@@ -121,6 +145,7 @@
     <p class="intro">Compare aid and conflict directly and you find nothing. But war also changes how much aid arrives, and that can hide the truth. Try it: the true effect below is fixed, yet the simple comparison moves when you move the sliders.</p>
   </div>
   <div class="card glass reveal sim">
+    <p class="sim-badge"><span>Simulated data</span> Made-up numbers to show the idea. The real estimates are in Step 3.</p>
     <div class="sim-controls">
       <label class="control">
         <span class="control-label"><b>War blocks aid.</b> Ports close and trucks cannot pass: <output id="blockOut">strong</output></span>
@@ -138,7 +163,7 @@
     </div>
     <div id="simChart"></div>
   </div>
-  <p class="fineprint reveal sim-note">In the real data the simple comparison gives −0.005, almost exactly zero. Step 2 shows how the authors get around the problem.</p>
+  <p class="fineprint reveal sim-note">In the real data the simple comparison gives −0.005 percentage points per 1,000 tons, almost exactly zero. Step 2 shows how the authors get around the problem.</p>
   <aside class="quick glass reveal" aria-label="Quick check">
     <p class="quick-q"><span class="quick-tag">Quick check</span>Suppose fighting makes it harder to deliver food. What does that do to a simple comparison of aid and conflict?</p>
     <div class="quick-opts"><button type="button" data-ok="0" data-why="Blocked deliveries mean countries at war receive less aid. That pulls the comparison the other way.">It makes aid look more harmful than it is</button><button type="button" data-ok="1" data-why="Countries at war get less aid, so high conflict goes together with low aid. That masks any effect of aid on conflict.">It hides a harmful effect of aid</button><button type="button" data-ok="0" data-why="The comparison is only fair if aid does not respond to conflict. Here it does.">Nothing, the comparison is still fair</button></div>
@@ -153,7 +178,7 @@
   <div class="reveal">
     <p class="eyebrow">Step 2 · The natural experiment</p>
     <h2>The harvest lottery</h2>
-    <p class="intro">A big US harvest means more aid the next year, but only for countries that regularly receive it. So if aid feeds conflict, conflict should rise after big harvests in those countries and nowhere else. Each dot is one year.</p>
+    <p class="intro">A big US harvest means more aid the next year, but mostly for countries that regularly receive it. So if aid feeds conflict, conflict should rise more after big harvests in those countries than in the others. Each dot is one year.</p>
   </div>
 
   <div class="card glass reveal">
@@ -264,7 +289,7 @@
         <dt>Harvest method (2SLS)</dt><dd>The effect of 1,000 extra tons of aid on the chance of conflict, using only harvest-driven changes in aid. It equals the reduced form divided by the first stage.</dd>
         <dt>First-stage F</dt><dd>A strength check for the harvest lottery. A common rule of thumb asks for a value above 10.</dd>
         <dt>Country trends</dt><dd>Our own extension. Each country is allowed its own smooth path in conflict over time, to make sure the result is not just two slow trends moving together.</dd>
-        <dt>All models</dt><dd>hold constant each country's fixed characteristics, anything common to a world region in a given year, monthly weather, oil prices, US income and politics, and country averages of income, other US aid and cereal trade.</dd>
+        <dt>All models</dt><dd>hold constant each country's fixed characteristics, anything common to a world region in a given year, monthly weather, oil prices, US income and politics, and country averages of income, other US economic and military aid, and cereal production and imports (each allowed a different effect every year).</dd>
       </dl>
     </details>
   </div>
@@ -272,13 +297,14 @@
   <div class="card glass reveal calc">
     <div>
       <h3>What does that mean in practice?</h3>
-      <p>The average country gets about 27,600 tons of US wheat aid a year and has a 17.6% chance of civil conflict. Send more and see what the estimate implies.</p>
+      <p>The average country gets about 27,600 tons of US wheat aid a year and is in civil conflict in about 17.6% of years. Send more and see what the estimate implies.</p>
       <label class="control">
         <span class="control-label">Extra wheat aid per year: <output id="aidOut">+2,800 tons</output></span>
         <input type="range" id="aidSlider" min="0" max="27.6" step="0.1" value="2.8">
-        <span class="ticks"><span>0</span><span>+10% of average</span><span>double the average</span></span>
+        <span class="ticks"><span>0</span><span>+50% of average</span><span>double the average</span></span>
       </label>
       <p class="fineprint" id="calcNote"></p>
+      <p class="fineprint">The estimate describes aid that moves with US harvests, mostly in countries that receive aid regularly. It may not carry over to other kinds of aid or other countries.</p>
     </div>
     <div id="calcChart" class="calc-chart"></div>
   </div>
@@ -289,13 +315,9 @@
     <p class="quick-fb" aria-live="polite"></p>
   </aside>
 </section>
-<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#lottery">← Step 2: The harvest lottery</a><a class="pg next" href="#caveats">How sure are we? →</a></nav>
-</div>
-
-<div class="view" id="caveats" data-view="caveats" hidden>
-<section class="section">
+<section class="section" id="caveats">
   <div class="reveal">
-    <p class="eyebrow">The fine print</p>
+    <p class="eyebrow">Step 3 · The fine print</p>
     <h2>How much should we trust this?</h2>
     <p class="intro">The direction of the effect holds up. Its exact size is less certain. Open a card for the reason.</p>
   </div>
@@ -303,37 +325,33 @@
     <details class="doubt glass reveal">
       <summary><span class="badge serious">Main concern</span>Two slow trends that happen to move together</summary>
       <p>US wheat production drifts over decades. If conflict in regular recipients drifts the same way for unrelated reasons, the lottery picks up a coincidence (Christian and Barrett, 2017).</p>
-      <p><b>Our check:</b> give every country its own trend. The effect shrinks by a third with straight trends (0.00171) and returns to full size with curved ones (0.00264). It stays positive, but trends cannot remove cycles of five to ten years.</p>
+      <p><b>Our check:</b> give every country its own trend. The effect shrinks by a third with straight trends (from 0.25 to 0.17 percentage points per 1,000 tons) and returns to full size with curved ones (0.26). It stays positive, but trends cannot remove cycles of five to ten years.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge warn">Worth knowing</span>The lottery is only moderately strong</summary>
-      <p>The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10. A weak lottery pulls the estimate towards the simple comparison, which is zero here, so it is more likely to understate the effect than to overstate it.</p>
+      <p>The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10. A weak lottery pulls the estimate towards the simple comparison, which is zero here, so it is more likely to understate the effect than to overstate it. A moderately strong lottery also makes the uncertainty range less reliable, probably a bit too narrow.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge warn">Worth knowing</span>Could harvests affect wars in another way?</summary>
-      <p>A big harvest also lowers world wheat prices, which could change conflict without any aid. The model compares countries within the same region and year and controls for cereal production and imports. US crops that are never shipped as aid, such as oranges, show no effect on conflict.</p>
+      <p>A big harvest also lowers world wheat prices, which could change conflict without any aid. The model compares countries within the same region and year and controls for cereal production and imports. In the paper's placebo check, US crops that are never shipped as aid, such as oranges, show no similar effect on conflict.</p>
     </details>
     <details class="doubt glass reveal">
       <summary><span class="badge info">Scope</span>Who and what the result applies to</summary>
-      <p>The estimate describes aid that moves with US harvests, which mostly reaches regular recipients. It may not apply to emergency aid in a sudden crisis. And it is about ongoing conflicts: aid prolongs them, it does not start new ones.</p>
+      <p>The estimate describes aid that moves with US harvests, which mostly reaches regular recipients. It may not apply to emergency aid in a sudden crisis. And it is mainly about ongoing conflicts: aid makes them last longer, while the paper finds no robust effect on new conflicts starting.</p>
     </details>
   </div>
 </section>
-<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#result">← Step 3: The result</a><a class="pg next" href="#exam">Exam questions →</a></nav>
-</div>
-
-<div class="view" id="exam" data-view="exam" hidden>
-<section class="section">
+<section class="section" id="exam">
   <div class="reveal">
-    <p class="eyebrow">Test yourself</p>
+    <p class="eyebrow">Step 3 · Test yourself</p>
     <h2>Three exam-style questions</h2>
-    <p class="intro">These follow directly from the paper and get harder as you go. Try each one on paper before you open the solution.</p>
+    <p class="intro">These build on the charts and table above and get harder as you go. Try each one on paper before you open the solution.</p>
     <div class="exam-progress" aria-live="polite"><div class="exam-track"><span id="examBar"></span></div><span id="examCount">0 of 3 solved</span></div>
   </div>
 
   <article class="question glass reveal">
     <header><span class="q-num">1</span><div><span class="level l1">Warm-up</span><h3>Reading the main estimate</h3></div></header>
-    <p>The outcome <span class="math">Y<sub>it</sub></span> equals 1 if country <span class="math">i</span> has a civil conflict in year <span class="math">t</span>. Aid <span class="math">A<sub>it</sub></span> is measured in 1,000 metric tons. The table above reports <span class="math">β̂<sub>OLS</sub> = −0.00005</span> (SE 0.00017) and <span class="math">β̂<sub>2SLS</sub> = 0.00254</span> (SE 0.00088).</p>
+    <p>The outcome <span class="math">Y<sub>it</sub></span> equals 1 if country <span class="math">i</span> has a civil conflict in year <span class="math">t</span>. Aid <span class="math">A<sub>it</sub></span> is measured in 1,000 metric tons. The results table above reports <span class="math">β̂<sub>OLS</sub> = −0.00005</span> (SE 0.00017) and <span class="math">β̂<sub>2SLS</sub> = 0.00254</span> (SE 0.00088).</p>
     <ol type="a">
       <li>Interpret <span class="math">β̂<sub>2SLS</sub></span> in words. What kind of model is this, given that <span class="math">Y<sub>it</sub></span> is binary?</li>
       <li>Test <span class="math">H<sub>0</sub>: β = 0</span> against a two-sided alternative at the 5% level using the 2SLS estimate, and give a 95% confidence interval.</li>
@@ -358,9 +376,9 @@
     <header><span class="q-num">2</span><div><span class="level l2">Core</span><h3>Why OLS fails and what the instrument needs</h3></div></header>
     <p>The authors instrument aid with <span class="math">Z<sub>it</sub> = P<sub>t−1</sub> × D̄<sub>i</sub></span>, where <span class="math">P<sub>t−1</sub></span> is US wheat production in the previous year and <span class="math">D̄<sub>i</sub></span> is the share of years in which country <span class="math">i</span> receives any US food aid. All regressions include country fixed effects and region-by-year fixed effects.</p>
     <ol type="a">
-      <li>Suppose the difficulty of delivering aid, <span class="math">U<sub>it</sub></span> (blocked roads, insecure ports), is omitted. Use the omitted variable bias formula to sign the bias of OLS. Is this consistent with the two estimates in Question 1?</li>
+      <li>Suppose local insecurity <span class="math">U<sub>it</sub></span> (fighting-prone areas, blocked roads, insecure ports) is omitted. Use the omitted variable bias formula to sign the bias of OLS. Is this consistent with the two estimates in Question 1?</li>
       <li>State the two conditions <span class="math">Z<sub>it</sub></span> must satisfy and explain what each means here. Which one can be checked with data, and what do you conclude from a first-stage F statistic of 12.1?</li>
-      <li>The first stage is 0.00358 and the reduced form is 0.00909 per million tons of US production (0.00000909 per 1,000 tons). Show how the 2SLS estimate follows from these two numbers.</li>
+      <li>The first stage is 0.00358 (thousand tons of aid per 1,000 tons of US production, for a country with <span class="math">D̄<sub>i</sub> = 1</span>). The reduced form is 0.00909 per million tons of US production (0.00000909 per 1,000 tons). Show how the 2SLS estimate follows from these two numbers.</li>
       <li>Why can <span class="math">P<sub>t−1</sub></span> on its own not be used as the instrument in this specification?</li>
     </ol>
     <div class="q-tools">
@@ -370,7 +388,7 @@
     <details class="solution">
       <summary>Show solution</summary>
       <ol type="a">
-        <li><span class="math">E(β̂<sub>OLS</sub>) = β + γ<sub>U</sub> · δ<sub>U</sub></span>, where <span class="math">γ<sub>U</sub></span> is the effect of <span class="math">U</span> on conflict and <span class="math">δ<sub>U</sub></span> comes from regressing <span class="math">U</span> on aid. Delivery problems go with fighting (<span class="math">γ<sub>U</sub> &gt; 0</span>) and reduce shipments (<span class="math">δ<sub>U</sub> &lt; 0</span>), so the bias is negative. That fits: OLS (about 0) lies below 2SLS (0.00254). Humanitarian need would bias OLS upward instead, so the data suggest the downward forces dominate. Classical measurement error in aid also pushes OLS toward zero.</li>
+        <li><span class="math">E(β̂<sub>OLS</sub>) = β + γ<sub>U</sub> · δ<sub>U</sub></span>, where <span class="math">γ<sub>U</sub></span> is the effect of <span class="math">U</span> on conflict and <span class="math">δ<sub>U</sub></span> comes from regressing <span class="math">U</span> on aid. Insecurity raises conflict (<span class="math">γ<sub>U</sub> &gt; 0</span>) and makes deliveries harder, so it goes with less aid (<span class="math">δ<sub>U</sub> &lt; 0</span>). The bias is negative. Reverse causality gives the same sign: conflict lowers aid deliveries. That fits: OLS (about 0) lies below 2SLS (0.00254). Humanitarian need would bias OLS upward instead, so the data suggest the downward forces dominate. Classical measurement error in aid also pushes OLS toward zero.</li>
         <li><b>Relevance:</b> <span class="math">Cov(Z, A) ≠ 0</span> after controls. Big harvests must raise aid, more so for regular recipients. This is testable: F = 12.1 exceeds the rule of thumb of 10, so the instrument is not weak by that standard, but only just. <b>Exogeneity (exclusion):</b> <span class="math">Cov(Z, u) = 0</span>. Conditional on controls, harvest-times-regularity must be unrelated to other causes of conflict and affect conflict only through aid. With one instrument for one endogenous variable the model is exactly identified, so this cannot be tested and has to be argued.</li>
         <li>With one instrument, 2SLS is the ratio of the reduced form to the first stage, in the same units: <span class="math">β̂<sub>2SLS</sub> = 0.00000909 / 0.00358 = 0.00254</span>. The harvest raises conflict by 0.00000909 per 1,000 tons and raises aid by 0.00358 thousand tons, so each 1,000 tons of harvest-driven aid raises conflict by 0.00254.</li>
         <li><span class="math">P<sub>t−1</sub></span> varies only over time and is the same for every country. The region-by-year fixed effects absorb all such variation, so <span class="math">P<sub>t−1</sub></span> is perfectly collinear with them. Only the interaction with <span class="math">D̄<sub>i</sub></span> varies across countries within a region and year. The design is like a difference-in-differences: regular versus irregular recipients, after large versus small harvests.</li>
@@ -397,14 +415,14 @@
       <ol type="a">
         <li><span class="math">plim β̂<sub>IV</sub> = β + Cov(Z̃, ũ) / Cov(Z̃, Ã)</span>, where tildes denote variables after partialling out controls and fixed effects. The first stage is positive, so the bias has the sign of <span class="math">Cov(Z̃, ũ)</span>. If conflict in regular recipients rises when US production is high for unrelated reasons, this covariance is positive and 2SLS overstates the effect. Region-by-year effects remove shocks common to a region in a year, but the critic's problem is a difference between regular and irregular recipients <em>within</em> a region over time, which they do not absorb.</li>
         <li>If the result were driven only by smooth country-specific trends, the estimate should fall toward zero. It stays positive and significant at 5% in both cases (<span class="math">t = 2.34</span> and <span class="math">t = 2.47</span>), so smooth trends alone do not explain it, although the size moves by up to a third. Costs: trends also remove useful variation in the instrument, so the first stage weakens (F near or below 10) and standard inference becomes less reliable. Trends cannot remove medium-run cycles, and they may absorb part of the true effect if aid itself trends within countries.</li>
-        <li>Countries in long conflicts may receive aid more regularly because of humanitarian need, so <span class="math">D̄<sub>i</sub></span> is partly an outcome of conflict. Country fixed effects remove level differences, but if conflict in those countries also moves over time in step with US production, <span class="math">Z</span> is correlated with <span class="math">u</span> and the estimate is biased upward. A cleaner design measures regularity before the sample starts (pre-1971), or leaves out the current year.</li>
+        <li>Countries in long conflicts may receive aid more regularly because of humanitarian need, so <span class="math">D̄<sub>i</sub></span> is partly an outcome of conflict. Country fixed effects remove level differences, but if conflict in those countries also moves over time in step with US production, <span class="math">Z</span> is correlated with <span class="math">u</span> and the estimate is biased upward. A cleaner design measures regularity before the sample starts (pre-1971), or computes <span class="math">D̄<sub>i</sub></span> from an early window (e.g. 1971 to 1980) and estimates the effect only on later years.</li>
         <li>With heterogeneous effects, 2SLS identifies a local average treatment effect (LATE): a weighted average of effects for the country-years whose aid changes because of US harvests, mainly regular recipients. This requires monotonicity: a larger harvest must not reduce aid to any country. The estimate need not apply to emergency aid or to countries that rarely receive US food aid.</li>
       </ol>
     </details>
     <button type="button" class="ghost mark-done" data-q="q3" aria-pressed="false">Mark as solved</button>
   </article>
 </section>
-<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#caveats">← How sure are we?</a><span></span></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#lottery">← Step 2: The harvest lottery</a><a class="pg next" href="#overview">Back to the overview ↑</a></nav>
 </div>
 
 </main>
@@ -432,6 +450,6 @@
 
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
