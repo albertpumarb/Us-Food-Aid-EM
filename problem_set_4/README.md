@@ -58,9 +58,9 @@ Test the public link in a private browser window.
 
 ## How the site is organised
 
-One HTML file with four pages that the menu switches between (the address ends in
-`#overview`, `#puzzle`, `#lottery` or `#result`). `#caveats` and `#exam` jump to the
-last two sections of the result page. On the first visit in a browser session, a short
+One HTML file with five pages that the menu switches between (the address ends in
+`#overview`, `#puzzle`, `#lottery`, `#result` or `#caveats`). `#exam` jumps to the exam
+questions at the bottom of the result page. On the first visit in a browser session, a short
 opening plays (loading, "Tap to enter", then the globe draws itself); with reduced
 motion switched on it fades straight to the page, and later visits in the same session skip it.
 
@@ -69,7 +69,8 @@ motion switched on it fades straight to the page, and later visits in the same s
 | Overview | Globe with year slider, summary box "The paper in 60 seconds", abstract (plain language and original) |
 | 1 The puzzle | Simulator with made-up data: why a simple comparison of aid and conflict misleads |
 | 2 The harvest lottery | Raw-data chart (the paper's Figures 3 and 4); sliders change the recipient threshold and the years |
-| 3 The result | Estimate chart with model and confidence-level toggles, results table, aid calculator; below them "How sure?" (four caveats, including our country-trends extension) and the three exam-style questions, progressively harder, with hints and solutions |
+| 3 The result | Estimate chart with model and confidence-level toggles, results table, aid calculator; directly below them the three exam-style questions, progressively harder, with hints and solutions |
+| 4 How sure? | Four caveats, including our country-trends extension |
 
 Colours (set once at the top of `docs/css/style.css`): background `#0B0F14`,
 text `#F4FFF6`, accent lime `#C0FF3E`, blue `#4361EE`.

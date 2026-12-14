@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c0ff3e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <script>
   // Opening: shown once per browser session, only when the visitor lands on the overview.
   (function () {
@@ -48,8 +48,8 @@
     <a href="#puzzle" data-view="puzzle"><i>1</i> The puzzle</a>
     <a href="#lottery" data-view="lottery"><i>2</i> The harvest lottery</a>
     <a href="#result" data-view="result"><i>3</i> The result</a>
-    <a href="#caveats" data-view="result">How sure?</a>
     <a href="#exam" data-view="result">Exam questions</a>
+    <a href="#caveats" data-view="caveats"><i>4</i> How sure?</a>
   </nav>
 </header>
 
@@ -67,7 +67,7 @@
       <div><b>36</b><span>years, 1971 to 2006</span></div>
       <div><b>4,089</b><span>country-years (one country in one year)</span></div>
     </div>
-    <a class="cta" href="#puzzle">Start the 3-step tour <span aria-hidden="true">→</span></a>
+    <a class="cta" href="#puzzle">Start the 4-step tour <span aria-hidden="true">→</span></a>
     <a class="cta-2" href="#summaryBox">or read the 60-second version ↓</a>
   </div>
 
@@ -131,7 +131,8 @@
   <nav class="tour" aria-label="Tour">
     <a href="#puzzle"><span>Step 1</span>The puzzle<em>Why comparing countries fails</em></a>
     <a href="#lottery"><span>Step 2</span>The harvest lottery<em>See the pattern in the raw data</em></a>
-    <a href="#result"><span>Step 3</span>The result<em>The estimate and how stable it is</em></a>
+    <a href="#result"><span>Step 3</span>The result<em>The estimate, plus three exam questions</em></a>
+    <a href="#caveats"><span>Step 4</span>How sure?<em>What could still be wrong</em></a>
   </nav>
 </section>
 
@@ -315,35 +316,9 @@
     <p class="quick-fb" aria-live="polite"></p>
   </aside>
 </section>
-<section class="section" id="caveats">
-  <div class="reveal">
-    <p class="eyebrow">Step 3 · The fine print</p>
-    <h2>How much should we trust this?</h2>
-    <p class="intro">The direction of the effect holds up. Its exact size is less certain. Open a card for the reason.</p>
-  </div>
-  <div class="doubt-grid">
-    <details class="doubt glass reveal">
-      <summary><span class="badge serious">Main concern</span>Two slow trends that happen to move together</summary>
-      <p>US wheat production drifts over decades. If conflict in regular recipients drifts the same way for unrelated reasons, the lottery picks up a coincidence (Christian and Barrett, 2017).</p>
-      <p><b>Our check:</b> give every country its own trend. The effect shrinks by a third with straight trends (from 0.25 to 0.17 percentage points per 1,000 tons) and returns to full size with curved ones (0.26). It stays positive, but trends cannot remove cycles of five to ten years.</p>
-    </details>
-    <details class="doubt glass reveal">
-      <summary><span class="badge warn">Worth knowing</span>The lottery is only moderately strong</summary>
-      <p>The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10. A weak lottery pulls the estimate towards the simple comparison, which is zero here, so it is more likely to understate the effect than to overstate it. A moderately strong lottery also makes the uncertainty range less reliable, probably a bit too narrow.</p>
-    </details>
-    <details class="doubt glass reveal">
-      <summary><span class="badge warn">Worth knowing</span>Could harvests affect wars in another way?</summary>
-      <p>A big harvest also lowers world wheat prices, which could change conflict without any aid. The model compares countries within the same region and year and controls for cereal production and imports. In the paper's placebo check, US crops that are never shipped as aid, such as oranges, show no similar effect on conflict.</p>
-    </details>
-    <details class="doubt glass reveal">
-      <summary><span class="badge info">Scope</span>Who and what the result applies to</summary>
-      <p>The estimate describes aid that moves with US harvests, which mostly reaches regular recipients. It may not apply to emergency aid in a sudden crisis. And it is mainly about ongoing conflicts: aid makes them last longer, while the paper finds no robust effect on new conflicts starting.</p>
-    </details>
-  </div>
-</section>
 <section class="section" id="exam">
   <div class="reveal">
-    <p class="eyebrow">Step 3 · Test yourself</p>
+    <p class="eyebrow">Test yourself</p>
     <h2>Three exam-style questions</h2>
     <p class="intro">These build on the charts and table above and get harder as you go. Try each one on paper before you open the solution.</p>
     <div class="exam-progress" aria-live="polite"><div class="exam-track"><span id="examBar"></span></div><span id="examCount">0 of 3 solved</span></div>
@@ -422,7 +397,37 @@
     <button type="button" class="ghost mark-done" data-q="q3" aria-pressed="false">Mark as solved</button>
   </article>
 </section>
-<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#lottery">← Step 2: The harvest lottery</a><a class="pg next" href="#overview">Back to the overview ↑</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#lottery">← Step 2: The harvest lottery</a><a class="pg next" href="#caveats">Step 4: How sure? →</a></nav>
+</div>
+
+<div class="view" id="caveats" data-view="caveats" hidden>
+<section class="section">
+  <div class="reveal">
+    <p class="eyebrow">Step 4 · How sure?</p>
+    <h2>How much should we trust this?</h2>
+    <p class="intro">The direction of the effect holds up. Its exact size is less certain. Open a card for the reason.</p>
+  </div>
+  <div class="doubt-grid">
+    <details class="doubt glass reveal">
+      <summary><span class="badge serious">Main concern</span>Two slow trends that happen to move together</summary>
+      <p>US wheat production drifts over decades. If conflict in regular recipients drifts the same way for unrelated reasons, the lottery picks up a coincidence (Christian and Barrett, 2017).</p>
+      <p><b>Our check:</b> give every country its own trend. The effect shrinks by a third with straight trends (from 0.25 to 0.17 percentage points per 1,000 tons) and returns to full size with curved ones (0.26). It stays positive, but trends cannot remove cycles of five to ten years.</p>
+    </details>
+    <details class="doubt glass reveal">
+      <summary><span class="badge warn">Worth knowing</span>The lottery is only moderately strong</summary>
+      <p>The strength statistic (first-stage F) is 12.1, just above the usual threshold of 10. A weak lottery pulls the estimate towards the simple comparison, which is zero here, so it is more likely to understate the effect than to overstate it. A moderately strong lottery also makes the uncertainty range less reliable, probably a bit too narrow.</p>
+    </details>
+    <details class="doubt glass reveal">
+      <summary><span class="badge warn">Worth knowing</span>Could harvests affect wars in another way?</summary>
+      <p>A big harvest also lowers world wheat prices, which could change conflict without any aid. The model compares countries within the same region and year and controls for cereal production and imports. In the paper's placebo check, US crops that are never shipped as aid, such as oranges, show no similar effect on conflict.</p>
+    </details>
+    <details class="doubt glass reveal">
+      <summary><span class="badge info">Scope</span>Who and what the result applies to</summary>
+      <p>The estimate describes aid that moves with US harvests, which mostly reaches regular recipients. It may not apply to emergency aid in a sudden crisis. And it is mainly about ongoing conflicts: aid makes them last longer, while the paper finds no robust effect on new conflicts starting.</p>
+    </details>
+  </div>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="pg prev" href="#result">← Step 3: The result</a><a class="pg next" href="#overview">Back to the overview ↑</a></nav>
 </div>
 
 </main>
@@ -450,6 +455,6 @@
 
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
