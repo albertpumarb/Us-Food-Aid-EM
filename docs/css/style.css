@@ -496,3 +496,18 @@ td, .numcheck input { font-variant-numeric: tabular-nums; }
 }
 #introGlobe.on { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
 .intro-inner { position: relative; }
+
+/* Phones and tablets: globe sits directly under the headline */
+@media (max-width: 960px) {
+  .hero { grid-template-areas: none; grid-template-rows: none; justify-items: start; }
+  .hero-copy { display: contents; }
+  .hero-copy > * { grid-column: 1; }
+  .hero .eyebrow { order: 1; }
+  .hero h1 { order: 2; margin-bottom: 0.1em; }
+  .globe-wrap { order: 3; grid-area: auto; justify-self: center; align-self: center; margin: 0 0 18px; }
+  .hero .lede { order: 4; }
+  .hero-stats { order: 5; }
+  .hero .cta { order: 6; }
+  .hero .cta-2 { order: 7; }
+  .globe-panel { order: 8; grid-area: auto; justify-self: stretch; margin-top: 28px; }
+}
